@@ -21,13 +21,23 @@ BRAWLHUB_PLAYER_URL = "https://brawlhub.gg/player/"
 # --------------------------------------------------
 # INICIO Y CONFIGURACIÓN
 # --------------------------------------------------
-
 @app.get("/")
 def home():
     return send_from_directory(
         os.path.dirname(os.path.abspath(__file__)),
         "index.html"
     )
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://brawlidoski.onrender.com/</loc>
+    </url>
+</urlset>"""
+    return Response(xml, mimetype="application/xml")
 
 
 def api_get(path, params=None):
