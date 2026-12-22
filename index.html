@@ -1,578 +1,66 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#168be8">
-<title>BRAWLIDOSKI · Brawl Stats</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#168be8"><title>BRAWLIDOSKI · Brawl Stats</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900;1000&display=swap');
 :root{--blue:#168be8;--blue2:#0867c7;--navy:#17365e;--ink:#24354d;--yellow:#ffcf32;--orange:#ff9238;--red:#ef5360;--purple:#8054dc;--green:#29b879;--sky:#e9f6ff;--line:#c9e2f5;--white:#fff;--muted:#6d829b;--shadow:0 7px 0 #0b5da6;}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:linear-gradient(180deg,#bce7ff 0,#eaf7ff 380px,#f6fbff 100%);color:var(--ink);font-family:Nunito,system-ui,Arial,sans-serif;font-weight:800;min-height:100vh}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#bce7ff 0,#eaf7ff 380px,#f6fbff 100%);color:var(--ink);font-family:Nunito,system-ui,Arial,sans-serif;font-weight:800;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(#168be8 1.2px,transparent 1.2px);background-size:22px 22px;z-index:-1}
 header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#0873cf,#20a8f4);border-bottom:4px solid #075da8;box-shadow:0 5px 0 #0a4e91;color:white;padding:10px clamp(12px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px}
-.logo{font-size:clamp(20px,3vw,28px);font-weight:1000;letter-spacing:.5px;color:#fff;text-shadow:0 3px 0 #07569c;white-space:nowrap}
-.logo span{color:var(--yellow)}
-nav{display:flex;gap:7px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;padding:9px 13px;border-radius:13px;font-size:13px;border:2px solid transparent}
-nav a:hover,nav a.active{background:#ffffff28;border-color:#ffffff75}
-main{width:min(1200px,94%);margin:25px auto 60px}
-.hero{position:relative;overflow:hidden;padding:clamp(25px,5vw,52px);border:4px solid #fff;border-radius:28px;background:linear-gradient(125deg,#168be8,#5a62db 65%,#8d4ed1);box-shadow:0 8px 0 #154e91,0 14px 28px #16548a30;color:white}
-.hero:after{content:"★";position:absolute;right:4%;top:-35px;font-size:190px;color:#ffffff1c;transform:rotate(15deg)}
-.eyebrow{font-size:12px;letter-spacing:2px;color:#e3f5ff}
-.hero h1{font-size:clamp(36px,7vw,66px);line-height:1;margin:10px 0;color:var(--yellow);text-shadow:0 5px 0 #9c5b10,2px 2px 0 #fff}
-.hero p{max-width:620px;line-height:1.55;color:#f2faff;font-size:16px}
-.section{margin-top:30px;scroll-margin-top:100px}
-.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
-h2{font-size:25px;margin:0;color:#174b80}
-.sub{color:var(--muted);font-size:13px;margin:5px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.card{background:var(--white);border:3px solid #fff;border-radius:20px;padding:18px;box-shadow:0 5px 0 #b6d8ef,0 8px 18px #3b78a51a;min-width:0}
-.card h3{margin:0 0 8px;font-size:18px;color:#174b80}
-.card p{color:var(--muted);font-size:13px;line-height:1.5}
-.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.controls input{flex:1 1 220px}
-.controls select{flex:1 1 155px}
-input,select{background:#f4fbff;color:#24425f;border:2px solid #b9dcf4;border-radius:13px;padding:12px;width:100%;min-width:0;outline:none;font:800 14px Nunito,Arial}
-input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #168be826}
-button,.button{border:0;background:var(--yellow);color:#4b3b0a;padding:12px 17px;border-radius:13px;font:1000 13px Nunito,Arial;box-shadow:0 4px 0 #d99a16;cursor:pointer;transition:transform .12s,filter .12s}
-button:hover,.button:hover{filter:brightness(1.04);transform:translateY(-1px)}
-button:active{transform:translateY(2px);box-shadow:0 2px 0 #d99a16}
-button:disabled{opacity:.55;cursor:wait}
-.btn-blue{background:#168be8;color:#fff;box-shadow:0 4px 0 #075da8}
-.btn-purple{background:#8c62e8;color:#fff;box-shadow:0 4px 0 #5631a6}
-.btn-light{background:#e8f5ff;color:#1763a0;box-shadow:0 4px 0 #b4d7f0}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0}
-.stat{background:linear-gradient(145deg,#eff9ff,#d9efff);border:2px solid #c1e3fa;border-radius:16px;padding:13px}
-.stat small{display:block;color:#54728e;font-size:11px;margin-bottom:6px}
-.stat strong{font-size:22px;color:#155d9e}
-.notice{color:var(--muted);font-size:12px;line-height:1.5}
-.error{color:#c92f49}
-.good{color:#148b5d}
-.result{margin-top:13px}
-.table-wrap{overflow:auto;border:2px solid #c6e2f5;border-radius:16px;margin-top:12px;background:white}
-table{width:100%;border-collapse:collapse;min-width:520px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #e1eff8;font-size:13px}
-th{color:#4d7193;background:#eaf7ff}
-tr:last-child td{border-bottom:0}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:#fff8d9}
-.rank-num{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:#ffdc55;color:#694b00}
-.player-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.player-name{font-size:27px;font-weight:1000;color:#174b80}
-.tag{color:#6b86a0;font-size:12px}
-.pill{display:inline-block;padding:6px 10px;border-radius:99px;background:#e7f5ff;color:#1766a5;font-size:11px;font-weight:1000;border:1px solid #c3e3f7}
-.brawlers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin-top:12px}
-.brawler{background:linear-gradient(160deg,#f3fbff,#dff2ff);border:2px solid #c4e3f7;border-radius:16px;padding:10px;text-align:center;min-width:0}
-.brawler img{width:100%;height:105px;object-fit:contain;display:block;filter:drop-shadow(0 4px 2px #1c578633)}
-.brawler strong{display:block;font-size:13px;color:#174b80}
-.brawler span{font-size:11px;color:#64809a}
-.battle{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid #e0edf7}
-.battle:last-child{border:0}
-.battle-left{display:flex;gap:10px;align-items:center}
-.battle img{width:48px;height:48px;object-fit:contain}
-.profile-top{background:linear-gradient(120deg,#176fcb,#6b56d8);border:3px solid white;border-radius:20px;padding:20px;color:white;box-shadow:0 5px 0 #17579b}
-.profile-top .player-name{color:#fff;text-shadow:0 2px 0 #164b80}
-.profile-top .tag{color:#d8edff}
-.profile-top .stat{background:#ffffff20;border-color:#ffffff40}
-.profile-top .stat small,.profile-top .stat strong{color:#fff}
-.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.profile-tabs button{background:#e2f3ff;color:#23618f;box-shadow:0 3px 0 #b1d5ee}
-.profile-tabs button.active{background:var(--yellow);color:#604600;box-shadow:0 3px 0 #d99a16}
-.hidden{display:none!important}
-.country-label{font-size:12px;color:#64809a;margin:5px 0}
-footer{text-align:center;color:#7189a1;font-size:12px;padding:35px 10px}
-.back-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
-.loading{color:#3976a6}
-.feature-icon{font-size:26px}
-.mini-badge{display:inline-block;background:#ffdf62;color:#674d00;padding:4px 9px;border-radius:8px;font-size:11px}
-@media(max-width:700px){
-header{align-items:flex-start;flex-direction:column}
-nav{width:100%}
-nav a{padding:7px 9px;font-size:12px}
-.hero{border-radius:20px}
-.section-title{align-items:flex-start;flex-direction:column}
-.profile-top{padding:15px}
-}
+.logo{font-size:clamp(20px,3vw,28px);font-weight:1000;letter-spacing:.5px;color:#fff;text-shadow:0 3px 0 #07569c;white-space:nowrap}.logo span{color:var(--yellow)}nav{display:flex;gap:7px;flex-wrap:wrap}nav a{color:white;text-decoration:none;padding:9px 13px;border-radius:13px;font-size:13px;border:2px solid transparent}nav a:hover,nav a.active{background:#ffffff28;border-color:#ffffff75}
+main{width:min(1200px,94%);margin:25px auto 60px}.hero{position:relative;overflow:hidden;padding:clamp(25px,5vw,52px);border:4px solid #fff;border-radius:28px;background:linear-gradient(125deg,#168be8,#5a62db 65%,#8d4ed1);box-shadow:0 8px 0 #154e91,0 14px 28px #16548a30;color:white}.hero:after{content:"★";position:absolute;right:4%;top:-35px;font-size:190px;color:#ffffff1c;transform:rotate(15deg)}.eyebrow{font-size:12px;letter-spacing:2px;color:#e3f5ff}.hero h1{font-size:clamp(36px,7vw,66px);line-height:1;margin:10px 0;color:var(--yellow);text-shadow:0 5px 0 #9c5b10,2px 2px 0 #fff}.hero p{max-width:620px;line-height:1.55;color:#f2faff;font-size:16px}.section{margin-top:30px;scroll-margin-top:100px}.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}h2{font-size:25px;margin:0;color:#174b80}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--white);border:3px solid #fff;border-radius:20px;padding:18px;box-shadow:0 5px 0 #b6d8ef,0 8px 18px #3b78a51a;min-width:0}.card h3{margin:0 0 8px;font-size:18px;color:#174b80}.card p{color:var(--muted);font-size:13px;line-height:1.5}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.controls input{flex:1 1 220px}.controls select{flex:1 1 155px}input,select{background:#f4fbff;color:#24425f;border:2px solid #b9dcf4;border-radius:13px;padding:12px;width:100%;min-width:0;outline:none;font:800 14px Nunito,Arial}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #168be826}button,.button{border:0;background:var(--yellow);color:#4b3b0a;padding:12px 17px;border-radius:13px;font:1000 13px Nunito,Arial;box-shadow:0 4px 0 #d99a16;cursor:pointer;transition:transform .12s,filter .12s}button:hover,.button:hover{filter:brightness(1.04);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 2px 0 #d99a16}button:disabled{opacity:.55;cursor:wait}.btn-blue{background:#168be8;color:#fff;box-shadow:0 4px 0 #075da8}.btn-purple{background:#8c62e8;color:#fff;box-shadow:0 4px 0 #5631a6}.btn-light{background:#e8f5ff;color:#1763a0;box-shadow:0 4px 0 #b4d7f0}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0}.stat{background:linear-gradient(145deg,#eff9ff,#d9efff);border:2px solid #c1e3fa;border-radius:16px;padding:13px}.stat small{display:block;color:#54728e;font-size:11px;margin-bottom:6px}.stat strong{font-size:22px;color:#155d9e}.notice{color:var(--muted);font-size:12px;line-height:1.5}.error{color:#c92f49}.good{color:#148b5d}.result{margin-top:13px}.table-wrap{overflow:auto;border:2px solid #c6e2f5;border-radius:16px;margin-top:12px;background:white}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e1eff8;font-size:13px}th{color:#4d7193;background:#eaf7ff}tr:last-child td{border-bottom:0}tbody tr{cursor:pointer}tbody tr:hover{background:#fff8d9}.rank-num{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:#ffdc55;color:#694b00}.player-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.player-name{font-size:27px;font-weight:1000;color:#174b80}.tag{color:#6b86a0;font-size:12px}.pill{display:inline-block;padding:6px 10px;border-radius:99px;background:#e7f5ff;color:#1766a5;font-size:11px;font-weight:1000;border:1px solid #c3e3f7}.brawlers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin-top:12px}.brawler{background:linear-gradient(160deg,#f3fbff,#dff2ff);border:2px solid #c4e3f7;border-radius:16px;padding:10px;text-align:center;min-width:0}.brawler img{width:100%;height:105px;object-fit:contain;display:block;filter:drop-shadow(0 4px 2px #1c578633)}.brawler strong{display:block;font-size:13px;color:#174b80}.brawler span{font-size:11px;color:#64809a}.battle{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid #e0edf7}.battle:last-child{border:0}.battle-left{display:flex;gap:10px;align-items:center}.battle img{width:48px;height:48px;object-fit:contain}.profile-top{background:linear-gradient(120deg,#176fcb,#6b56d8);border:3px solid white;border-radius:20px;padding:20px;color:white;box-shadow:0 5px 0 #17579b}.profile-top .player-name{color:#fff;text-shadow:0 2px 0 #164b80}.profile-top .tag{color:#d8edff}.profile-top .stat{background:#ffffff20;border-color:#ffffff40}.profile-top .stat small,.profile-top .stat strong{color:#fff}.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.profile-tabs button{background:#e2f3ff;color:#23618f;box-shadow:0 3px 0 #b1d5ee}.profile-tabs button.active{background:var(--yellow);color:#604600;box-shadow:0 3px 0 #d99a16}.hidden{display:none!important}.country-label{font-size:12px;color:#64809a;margin:5px 0}footer{text-align:center;color:#7189a1;font-size:12px;padding:35px 10px}.back-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.loading{color:#3976a6}.feature-icon{font-size:26px}.mini-badge{display:inline-block;background:#ffdf62;color:#674d00;padding:4px 9px;border-radius:8px;font-size:11px}.ranked-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.ranked-podium article{background:linear-gradient(145deg,#fff8d7,#ffed9a);border:2px solid #f4d45d;border-radius:16px;padding:14px;text-align:center}.ranked-podium article:nth-child(2){background:linear-gradient(145deg,#f1f7fc,#dce8f2);border-color:#c3d2df}.ranked-podium article:nth-child(3){background:linear-gradient(145deg,#ffeddf,#ffd1ad);border-color:#f1b58d}.ranked-podium strong{display:block;color:#174b80;font-size:14px;overflow-wrap:anywhere}.ranked-podium small{display:block;color:#6d829b}.ranked-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.ranked-tabs button.active{background:#168be8;color:white;box-shadow:0 4px 0 #075da8}.ranked-table td:nth-child(1){width:55px}.ranked-player{cursor:pointer}.ranked-player:hover{background:#fff8d9}.ranked-points{font-weight:1000;color:#155d9e}.ranked-search{display:flex;gap:9px;flex-wrap:wrap}.ranked-search input{flex:1 1 220px}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}nav{width:100%}nav a{padding:7px 9px;font-size:12px}.hero{border-radius:20px}.section-title{align-items:flex-start;flex-direction:column}.profile-top{padding:15px}}
 </style>
 </head>
 <body>
-
-<header>
-<div class="logo">⚡ BRAWL<span>IDOSKI</span></div>
-<nav id="mainNav">
-<a href="#inicio" class="active">Inicio</a>
-<a href="#jugadores">Jugadores</a>
-<a href="#ranking">World Top</a>
-<a href="#ranked">Ranked</a>
-<a href="#anticheat">Brawl Shield</a>
-</nav>
-</header>
-
+<header><div class="logo">⚡ BRAWL<span>IDOSKI</span></div><nav id="mainNav"><a href="#inicio" class="active">Inicio</a><a href="#jugadores">Jugadores</a><a href="#ranking">World Top</a><a href="#ranked">Ranked</a><a href="#anticheat">Brawl Shield</a></nav></header>
 <main id="homeView">
-<section class="hero" id="inicio">
-<div class="eyebrow">PLAYER PLATFORM · FAN PROJECT</div>
-<h1>BRAWLIDOSKI</h1>
-<p>Explora perfiles, brawlers y clasificaciones de la comunidad. Datos conectados a la API de Brawl Stars.</p>
-<div class="controls">
-<button onclick="goTo('jugadores')">BUSCAR JUGADOR</button>
-<button class="btn-blue" onclick="goTo('ranking')">VER WORLD TOP</button>
-</div>
-</section>
-
-<section class="section" id="jugadores">
-<div class="section-title">
-<div>
-<h2>👤 Buscar jugador</h2>
-<p class="sub">Introduce la etiqueta del jugador para abrir su perfil.</p>
-</div>
-</div>
-<div class="card">
-<div class="controls">
-<input id="tagInput" placeholder="Etiqueta, por ejemplo #VR208GUYL" autocomplete="off">
-<button id="searchPlayerBtn" onclick="searchPlayer()">BUSCAR</button>
-</div>
-<div id="playerResult" class="result notice">Introduce una etiqueta de jugador.</div>
-</div>
-</section>
-
-<section class="section" id="ranking">
-<div class="section-title">
-<div>
-<h2>🌍 World Top</h2>
-<p class="sub">Clasificaciones mundiales y de países disponibles en la API.</p>
-</div>
-<span class="mini-badge">DATOS OFICIALES</span>
-</div>
-<div class="card">
-<div class="controls">
-<select id="rankCountry"><option value="global">🌍 Mundial</option></select>
-<select id="rankType">
-<option value="players">👤 Jugadores</option>
-<option value="clubs">🛡️ Clubes</option>
-<option value="brawlers">⭐ Brawlers</option>
-</select>
-<select id="brawlerSelect" class="hidden"><option value="">Cargando brawlers…</option></select>
-<button onclick="loadRanking()">CONSULTAR</button>
-</div>
-<div class="controls" style="margin-top:9px">
-<input id="countrySearch" placeholder="Buscar país por nombre…" aria-label="Buscar país">
-</div>
-<p class="country-label">Elige un país de la lista; está ordenada alfabéticamente.</p>
-<div id="rankingResult" class="result notice">Elige una clasificación y pulsa Consultar.</div>
-<p class="notice">El ranking de Brawlers muestra trofeos por brawler. La API pública no ofrece una tabla mundial oficial de ELO Ranked.</p>
-</div>
-</section>
-
-<!-- SECCIÓN RANKED -->
-<section class="section" id="ranked">
-<div class="section-title">
-<div>
-<h2>🏆 Ranked Mundial</h2>
-<p class="sub">Clasificación competitiva y perfiles Ranked.</p>
-</div>
-<span class="mini-badge">BRAWLHUB · NO OFICIAL</span>
-</div>
-<div class="card">
-<div class="grid">
-<div>
-<h3>🌍 Top 200 mundial</h3>
-<p>Consulta la clasificación Ranked de BrawlHub. Es una clasificación comunitaria, no oficial de Supercell, y recoge los jugadores que conoce esa plataforma.</p>
-<a class="button btn-blue" href="https://brawlhub.gg/es/clasificaciones/competitivo/" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;margin-top:5px">VER TOP 200 RANKED ↗</a>
-</div>
-<div>
-<h3>🔎 Buscar jugador</h3>
-<p>Introduce su etiqueta para abrir su ficha de Ranked en BrawlHub.</p>
-<div class="controls">
-<input id="rankedTag" placeholder="Etiqueta, por ejemplo #VR208GUYL" autocomplete="off" aria-label="Etiqueta del jugador para Ranked">
-<button id="rankedSearchBtn" onclick="searchRankedPlayer()">BUSCAR</button>
-</div>
-<div id="rankedSearchResult" class="result notice" aria-live="polite">Introduce un TAG para consultar su perfil.</div>
-</div>
-</div>
-<p class="notice" style="margin-top:16px">Nota: el Top 200 y los datos de Ranked pertenecen a BrawlHub. No hay una clasificación Ranked oficial por países disponible en la API pública de Supercell.</p>
-</div>
-</section>
-
-<section class="section" id="anticheat">
-<div class="section-title">
-<div>
-<h2>🛡️ Brawl Shield</h2>
-<p class="sub">Herramientas basadas en datos públicos, sin acusaciones automáticas.</p>
-</div>
-</div>
-<div class="grid">
-<div class="card">
-<div class="feature-icon">📜</div>
-<h3>Historial de batallas</h3>
-<p>Consulta las partidas recientes que devuelve la API para un jugador.</p>
-</div>
-<div class="card">
-<div class="feature-icon">📈</div>
-<h3>Análisis estadístico</h3>
-<p>Resumen de resultados y patrones visibles. Una anomalía no demuestra que alguien haga trampas.</p>
-</div>
-<div class="card">
-<div class="feature-icon">🔎</div>
-<h3>Datos verificables</h3>
-<p>La API no permite identificar de forma fiable qué cliente utilizó una persona.</p>
-</div>
-</div>
-</section>
-
+<section class="hero" id="inicio"><div class="eyebrow">PLAYER PLATFORM · FAN PROJECT</div><h1>BRAWLIDOSKI</h1><p>Explora perfiles, brawlers y clasificaciones de la comunidad. Datos conectados a la API de Brawl Stars.</p><div class="controls"><button onclick="goTo('jugadores')">BUSCAR JUGADOR</button><button class="btn-blue" onclick="goTo('ranking')">VER WORLD TOP</button></div></section>
+<section class="section" id="jugadores"><div class="section-title"><div><h2>👤 Buscar jugador</h2><p class="sub">Introduce la etiqueta del jugador para abrir su perfil.</p></div></div><div class="card"><div class="controls"><input id="tagInput" placeholder="Etiqueta, por ejemplo #VR208GUYL" autocomplete="off"><button id="searchPlayerBtn" onclick="searchPlayer()">BUSCAR</button></div><div id="playerResult" class="result notice">Introduce una etiqueta de jugador.</div></div></section>
+<section class="section" id="ranking"><div class="section-title"><div><h2>🌍 World Top</h2><p class="sub">Clasificaciones mundiales y de países disponibles en la API.</p></div><span class="mini-badge">DATOS OFICIALES</span></div><div class="card"><div class="controls"><select id="rankCountry"><option value="global">🌍 Mundial</option></select><select id="rankType"><option value="players">👤 Jugadores</option><option value="clubs">🛡️ Clubes</option><option value="brawlers">⭐ Brawlers</option></select><select id="brawlerSelect" class="hidden"><option value="">Cargando brawlers…</option></select><button onclick="loadRanking()">CONSULTAR</button></div><div class="controls" style="margin-top:9px"><input id="countrySearch" placeholder="Buscar país por nombre…" aria-label="Buscar país"></div><p class="country-label">Elige un país de la lista; está ordenada alfabéticamente.</p><div id="rankingResult" class="result notice">Elige una clasificación y pulsa Consultar.</div><p class="notice">El ranking de Brawlers muestra trofeos por brawler. La API pública no ofrece una tabla mundial oficial de ELO Ranked.</p></div></section>
+<section class="section" id="ranked"><div class="section-title"><div><h2>🏆 Ranked Mundial</h2><p class="sub">Top 200 de BrawlHub integrado en BRAWLIDOSKI.</p></div><span class="mini-badge">DATOS NO OFICIALES</span></div><div class="card"><div class="player-head"><div><h3>Clasificación competitiva</h3><p class="notice">Datos recopilados por BrawlHub GG. Se muestran aquí sin salir de BRAWLIDOSKI.</p></div><button class="btn-blue" id="refreshRankedBtn" onclick="loadRanked()">↻ ACTUALIZAR</button></div><div class="ranked-tabs"><button id="rankedTopTab" class="active" onclick="showRankedMode('top')">🌍 Top 200</button><button id="rankedLookupTab" onclick="showRankedMode('lookup')">🔎 Buscar jugador</button></div><div id="rankedTopPanel"><div id="rankedUpdated" class="notice">Pulsa actualizar para cargar el ranking.</div><div id="rankedPodium"></div><div id="rankedResult" class="result notice">Preparado para cargar el Top 200…</div></div><div id="rankedLookupPanel" class="hidden"><div class="ranked-search"><input id="rankedTag" placeholder="Introduce TAG del jugador, por ejemplo 2V2V9JQY9L" autocomplete="off"><button onclick="searchRanked()">BUSCAR</button></div><div id="rankedPlayerResult" class="result notice">Busca un jugador para consultar su rango y puntos Ranked.</div></div><p class="notice">BrawlHub es una fuente comunitaria, no un ranking oficial de Supercell. El Top 200 puede variar y su disponibilidad depende de la web de origen.</p></div></section>
+<section class="section" id="anticheat"><div class="section-title"><div><h2>🛡️ Brawl Shield</h2><p class="sub">Herramientas basadas en datos públicos, sin acusaciones automáticas.</p></div></div><div class="grid"><div class="card"><div class="feature-icon">📜</div><h3>Historial de batallas</h3><p>Consulta las partidas recientes que devuelve la API para un jugador.</p></div><div class="card"><div class="feature-icon">📈</div><h3>Análisis estadístico</h3><p>Resumen de resultados y patrones visibles. Una anomalía no demuestra que alguien haga trampas.</p></div><div class="card"><div class="feature-icon">🔎</div><h3>Datos verificables</h3><p>La API no permite identificar de forma fiable qué cliente utilizó una persona.</p></div></div></section>
 <footer>BRAWLIDOSKI © 2026 · Proyecto independiente de fans. No afiliado a Supercell.</footer>
 </main>
-
-<main id="profileView" class="hidden">
-<div class="back-row">
-<button class="btn-light" onclick="closeProfile()">← VOLVER</button>
-<span class="mini-badge">PLAYER PROFILE</span>
-</div>
-<div id="profileContent"></div>
-</main>
-
+<main id="profileView" class="hidden"><div class="back-row"><button class="btn-light" onclick="closeProfile()">← VOLVER</button><span class="mini-badge">PLAYER PROFILE</span></div><div id="profileContent"></div></main>
 <script>
-const $=id=>document.getElementById(id);
-let currentBrawlers=[];
-let currentPlayer=null;
-let currentPlayerTag="";
+const $=id=>document.getElementById(id);let currentBrawlers=[];let currentPlayer=null;let currentPlayerTag="";
+const countryCodes=`AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FO FM FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW`.split(" ");
+function countryName(code){try{return new Intl.DisplayNames(['es'],{type:'region'}).of(code)||code}catch{return code}}
 let countryOptions=[];
-
-const countryCodes=`AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW`.split(" ");
-
-function countryName(code){
-try{
-return new Intl.DisplayNames(['es'],{type:'region'}).of(code)||code;
-}catch{
-return code;
-}
-}
-
-function initCountries(){
-const select=$('rankCountry');
-const entries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name,'es'));
-countryOptions=[{code:'global',name:'🌍 Mundial'},...entries];
-renderCountryOptions();
-}
-
-function renderCountryOptions(){
-const select=$('rankCountry');
-const q=$('countrySearch').value.trim().toLocaleLowerCase('es');
-const current=select.value;
-const entries=countryOptions.filter(x=>x.code==='global'||x.name.toLocaleLowerCase('es').includes(q)||x.code.toLowerCase().includes(q));
-select.innerHTML=entries.map(x=>`<option value="${x.code}">${escapeHtml(x.name)}${x.code==='global'?'':` (${x.code})`}</option>`).join('');
-if([...select.options].some(o=>o.value===current))select.value=current;
-}
-
-function filterCountries(){
-renderCountryOptions();
-}
-
-function escapeHtml(v){
-return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function number(v){
-return v==null?'—':Number(v).toLocaleString('es-ES');
-}
-
-async function api(url){
-const r=await fetch(url);
-const d=await r.json().catch(()=>({}));
-if(!r.ok)throw new Error(d.error||d.message||`Error ${r.status}`);
-return d;
-}
-
-function showError(target,msg){
-target.innerHTML=`<p class="error">${escapeHtml(msg)}</p>`;
-}
-
-function goTo(id){
-$('homeView').classList.remove('hidden');
-$('profileView').classList.add('hidden');
-document.getElementById(id).scrollIntoView({behavior:'smooth'});
-}
-
-async function searchPlayer(){
-const tag=$('tagInput').value.trim().replace(/^#/,'');
-if(!tag){
-showError($('playerResult'),'Escribe una etiqueta.');
-return;
-}
-const btn=$('searchPlayerBtn');
-btn.disabled=true;
-$('playerResult').textContent='Consultando Supercell…';
-try{
-const p=await api(`/api/player/${encodeURIComponent(tag)}`);
-openProfile(p,tag);
-}catch(e){
-showError($('playerResult'),e.message);
-}finally{
-btn.disabled=false;
-}
-}
-
-function openProfile(p,tag){
-currentPlayer=p;
-currentPlayerTag=tag;
-$('homeView').classList.add('hidden');
-$('profileView').classList.remove('hidden');
-renderProfile(p,tag);
-window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function closeProfile(){
-$('profileView').classList.add('hidden');
-$('homeView').classList.remove('hidden');
-window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function rankedText(p){
-const r=p.ranked||p.rank||null;
-if(!r)return 'No disponible en los datos recibidos';
-if(typeof r==='string')return r;
-return [r.league||r.tierName||r.name,r.division,r.elo!=null?`ELO ${number(r.elo)}`:null].filter(Boolean).join(' · ')||'Datos Ranked recibidos';
-}
-
-function brawlerImage(id){
-return id?`https://cdn.brawlify.com/brawlers/borderless/${encodeURIComponent(id)}.png`:'';
-}
-
-function renderProfile(p,tag){
-const club=p.club?`${escapeHtml(p.club.name)} (${escapeHtml(p.club.tag)})`:'Sin club';
-const bs=Array.isArray(p.brawlers)?[...p.brawlers].sort((a,b)=>(b.trophies||0)-(a.trophies||0)):[];
-const ranked=rankedText(p);
-
-$('profileContent').innerHTML=`
-<section class="profile-top">
-<div class="player-head">
-<div>
-<div class="player-name">${escapeHtml(p.name||'Jugador')}</div>
-<div class="tag">${escapeHtml(p.tag||'#'+tag)} · ${club}</div>
-</div>
-<span class="pill">PERFIL DE JUGADOR</span>
-</div>
-<div class="stat-grid">
-<div class="stat"><small>🏆 COPAS</small><strong>${number(p.trophies)}</strong></div>
-<div class="stat"><small>🏆 RÉCORD</small><strong>${number(p.highestTrophies)}</strong></div>
-<div class="stat"><small>⭐ EXPERIENCIA</small><strong>${number(p.expLevel)}</strong></div>
-<div class="stat"><small>⚔️ VICTORIAS 3V3</small><strong>${number(p['3vs3Victories'])}</strong></div>
-<div class="stat"><small>🥇 VICTORIAS SOLO</small><strong>${number(p.soloVictories)}</strong></div>
-<div class="stat"><small>👥 VICTORIAS DÚO</small><strong>${number(p.duoVictories)}</strong></div>
-</div>
-</section>
-
-<div class="profile-tabs">
-<button class="active" data-tab="brawlersTab" onclick="switchTab(this)">⭐ Brawlers</button>
-<button data-tab="statsTab" onclick="switchTab(this)">📊 Estadísticas</button>
-<button data-tab="battleTab" onclick="switchTab(this)">📜 Partidas</button>
-</div>
-
-<section id="brawlersTab">
-<div class="section-title">
-<div>
-<h2>⭐ Brawlers (${bs.length})</h2>
-<p class="sub">Colección ordenada por trofeos actuales.</p>
-</div>
-</div>
-<div class="brawlers">
-${bs.map(b=>`
-<article class="brawler">
-${brawlerImage(b.id)?`<img loading="lazy" src="${brawlerImage(b.id)}" alt="${escapeHtml(b.name)}" onerror="this.style.display='none'">`:''}
-<strong>${escapeHtml(b.name)}</strong>
-<span>🏆 ${number(b.trophies)} · Poder ${number(b.power)}</span>
-<br>
-<span>Récord: ${number(b.highestTrophies)}</span>
-</article>`).join('')||'<p class="notice">No hay brawlers en la respuesta.</p>'}
-</div>
-</section>
-
-<section id="statsTab" class="hidden">
-<div class="card">
-<h2>📊 Estadísticas</h2>
-<div class="stat-grid">
-<div class="stat"><small>RANKED</small><strong style="font-size:16px">${escapeHtml(ranked)}</strong></div>
-<div class="stat"><small>BRAWLERS</small><strong>${bs.length}</strong></div>
-<div class="stat"><small>CLUB</small><strong style="font-size:14px">${club}</strong></div>
-<div class="stat"><small>RÉCORD DE COPAS</small><strong>${number(p.highestTrophies)}</strong></div>
-</div>
-<p class="notice">Solo se muestran estadísticas presentes en la respuesta de la API. No se inventan ELO ni posiciones mundiales.</p>
-</div>
-</section>
-
-<section id="battleTab" class="hidden">
-<div class="card">
-<div class="section-title">
-<div>
-<h2>📜 Historial de batallas</h2>
-<p class="sub">Partidas recientes proporcionadas por la API.</p>
-</div>
-<button class="btn-blue" onclick="loadBattlelog('${escapeHtml(p.tag||'#'+tag)}')">CARGAR PARTIDAS</button>
-</div>
-<div id="battleResult" class="result notice">Pulsa cargar partidas para consultar el historial reciente.</div>
-</div>
-</section>`;
-}
-
-function switchTab(btn){
-document.querySelectorAll('.profile-tabs button').forEach(x=>x.classList.toggle('active',x===btn));
-['brawlersTab','statsTab','battleTab'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab));
-}
-
-function extractPlayers(battle){
-const players=[];
-if(Array.isArray(battle.players)){
-for(const group of battle.players){
-if(Array.isArray(group))players.push(...group);
-else if(group&&typeof group==='object')players.push(group);
-}
-}
-if(Array.isArray(battle.teams)){
-for(const group of battle.teams){
-if(Array.isArray(group))players.push(...group);
-else if(group&&typeof group==='object')players.push(group);
-}
-}
-return players;
-}
-
-async function loadBattlelog(tag){
-const target=$('battleResult');
-if(!target)return;
-target.textContent='Cargando partidas…';
-try{
-const data=await api(`/api/battlelog/${encodeURIComponent(tag.replace(/^#/,''))}`);
-const items=data.items||[];
-if(!items.length){
-target.innerHTML='<p class="notice">La API no ha devuelto partidas recientes.</p>';
-return;
-}
-target.innerHTML=items.map(item=>{
-const event=item.event||{},battle=item.battle||{};
-const mode=battle.mode||event.mode||'Modo desconocido';
-const result=battle.result||(battle.rank?`Puesto ${battle.rank}`:'Resultado no disponible');
-const me=extractPlayers(battle).find(x=>(x.tag||'').toUpperCase()===tag.toUpperCase());
-const b=me?.brawler||null;
-const image=b?.id?brawlerImage(b.id):'';
-return `
-<div class="battle">
-<div class="battle-left">
-${image?`<img src="${image}" alt="" onerror="this.style.display='none'">`:''}
-<div>
-<strong>${escapeHtml(event.map||'Mapa no disponible')}</strong>
-<div class="notice">${escapeHtml(mode)} · ${escapeHtml(b?.name||'Brawler no identificado')}</div>
-</div>
-</div>
-<div>
-<span class="pill">${escapeHtml(result)}</span>
-<div class="notice">${escapeHtml(item.battleTime||'')}</div>
-</div>
-</div>`;
-}).join('');
-}catch(e){
-showError(target,e.message);
-}
-}
-
-async function loadBrawlers(){
-try{
-const d=await api('/api/brawlers');
-currentBrawlers=d.items||[];
-$('brawlerSelect').innerHTML=currentBrawlers.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
-}catch{
-$('brawlerSelect').innerHTML='<option value="">No se pudieron cargar</option>';
-}
-}
-
+function initCountries(){const select=$('rankCountry');const entries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name,'es'));countryOptions=[{code:'global',name:'🌍 Mundial'},...entries];renderCountryOptions();}
+function renderCountryOptions(){const select=$('rankCountry');const q=$('countrySearch').value.trim().toLocaleLowerCase('es');const current=select.value;const entries=countryOptions.filter(x=>x.code==='global'||x.name.toLocaleLowerCase('es').includes(q)||x.code.toLowerCase().includes(q));select.innerHTML=entries.map(x=>`<option value="${x.code}">${escapeHtml(x.name)}${x.code==='global'?'':` (${x.code})`}</option>`).join('');if([...select.options].some(o=>o.value===current))select.value=current;}
+function filterCountries(){renderCountryOptions();}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function number(v){return v==null?'—':Number(v).toLocaleString('es-ES')}
+async function api(url){const r=await fetch(url);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.message||`Error ${r.status}`);return d}
+function showError(target,msg){target.innerHTML=`<p class="error">${escapeHtml(msg)}</p>`}
+function goTo(id){$('homeView').classList.remove('hidden');$('profileView').classList.add('hidden');document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+async function searchPlayer(){const tag=$('tagInput').value.trim().replace(/^#/,'');if(!tag){showError($('playerResult'),'Escribe una etiqueta.');return}const btn=$('searchPlayerBtn');btn.disabled=true;$('playerResult').textContent='Consultando Supercell…';try{const p=await api(`/api/player/${encodeURIComponent(tag)}`);openProfile(p,tag)}catch(e){showError($('playerResult'),e.message)}finally{btn.disabled=false}}
+function openProfile(p,tag){currentPlayer=p;currentPlayerTag=tag;$('homeView').classList.add('hidden');$('profileView').classList.remove('hidden');renderProfile(p,tag);window.scrollTo({top:0,behavior:'smooth'});}
+function closeProfile(){$('profileView').classList.add('hidden');$('homeView').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+function rankedText(p){const r=p.ranked||p.rank||null;if(!r)return 'No disponible en los datos recibidos';if(typeof r==='string')return r;return [r.league||r.tierName||r.name,r.division,r.elo!=null?`ELO ${number(r.elo)}`:null].filter(Boolean).join(' · ')||'Datos Ranked recibidos'}
+function brawlerImage(id){return id?`https://cdn.brawlify.com/brawlers/borderless/${encodeURIComponent(id)}.png`:''}
+function renderProfile(p,tag){const club=p.club?`${escapeHtml(p.club.name)} (${escapeHtml(p.club.tag)})`:'Sin club';const bs=Array.isArray(p.brawlers)?[...p.brawlers].sort((a,b)=>(b.trophies||0)-(a.trophies||0)):[];const ranked=rankedText(p);$('profileContent').innerHTML=`<section class="profile-top"><div class="player-head"><div><div class="player-name">${escapeHtml(p.name||'Jugador')}</div><div class="tag">${escapeHtml(p.tag||'#'+tag)} · ${club}</div></div><span class="pill">PERFIL DE JUGADOR</span></div><div class="stat-grid"><div class="stat"><small>🏆 COPAS</small><strong>${number(p.trophies)}</strong></div><div class="stat"><small>🏆 RÉCORD</small><strong>${number(p.highestTrophies)}</strong></div><div class="stat"><small>⭐ EXPERIENCIA</small><strong>${number(p.expLevel)}</strong></div><div class="stat"><small>⚔️ VICTORIAS 3V3</small><strong>${number(p['3vs3Victories'])}</strong></div><div class="stat"><small>🥇 VICTORIAS SOLO</small><strong>${number(p.soloVictories)}</strong></div><div class="stat"><small>👥 VICTORIAS DÚO</small><strong>${number(p.duoVictories)}</strong></div></div></section><div class="profile-tabs"><button class="active" data-tab="brawlersTab" onclick="switchTab(this)">⭐ Brawlers</button><button data-tab="statsTab" onclick="switchTab(this)">📊 Estadísticas</button><button data-tab="battleTab" onclick="switchTab(this)">📜 Partidas</button></div><section id="brawlersTab"><div class="section-title"><div><h2>⭐ Brawlers (${bs.length})</h2><p class="sub">Colección ordenada por trofeos actuales.</p></div></div><div class="brawlers">${bs.map(b=>`<article class="brawler">${brawlerImage(b.id)?`<img loading="lazy" src="${brawlerImage(b.id)}" alt="${escapeHtml(b.name)}" onerror="this.style.display='none'">`:''}<strong>${escapeHtml(b.name)}</strong><span>🏆 ${number(b.trophies)} · Poder ${number(b.power)}</span><br><span>Récord: ${number(b.highestTrophies)}</span></article>`).join('')||'<p class="notice">No hay brawlers en la respuesta.</p>'}</div></section><section id="statsTab" class="hidden"><div class="card"><h2>📊 Estadísticas</h2><div class="stat-grid"><div class="stat"><small>RANKED</small><strong style="font-size:16px">${escapeHtml(ranked)}</strong></div><div class="stat"><small>BRAWLERS</small><strong>${bs.length}</strong></div><div class="stat"><small>CLUB</small><strong style="font-size:14px">${club}</strong></div><div class="stat"><small>RÉCORD DE COPAS</small><strong>${number(p.highestTrophies)}</strong></div></div><p class="notice">Solo se muestran estadísticas presentes en la respuesta de la API. No se inventan ELO ni posiciones mundiales.</p></div></section><section id="battleTab" class="hidden"><div class="card"><div class="section-title"><div><h2>📜 Historial de batallas</h2><p class="sub">Partidas recientes proporcionadas por la API.</p></div><button class="btn-blue" onclick="loadBattlelog('${escapeHtml(p.tag||'#'+tag)}')">CARGAR PARTIDAS</button></div><div id="battleResult" class="result notice">Pulsa cargar partidas para consultar el historial reciente.</div></div></section>`;}
+function switchTab(btn){document.querySelectorAll('.profile-tabs button').forEach(x=>x.classList.toggle('active',x===btn));['brawlersTab','statsTab','battleTab'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab));}
+function extractPlayers(battle){const players=[];if(Array.isArray(battle.players)){for(const group of battle.players){if(Array.isArray(group))players.push(...group);else if(group&&typeof group==='object')players.push(group)}}if(Array.isArray(battle.teams)){for(const group of battle.teams){if(Array.isArray(group))players.push(...group);else if(group&&typeof group==='object')players.push(group)}}return players}
+async function loadBattlelog(tag){const target=$('battleResult');if(!target)return;target.textContent='Cargando partidas…';try{const data=await api(`/api/battlelog/${encodeURIComponent(tag.replace(/^#/,''))}`);const items=data.items||[];if(!items.length){target.innerHTML='<p class="notice">La API no ha devuelto partidas recientes.</p>';return}target.innerHTML=items.map(item=>{const event=item.event||{},battle=item.battle||{};const mode=battle.mode||event.mode||'Modo desconocido';const result=battle.result||(battle.rank?`Puesto ${battle.rank}`:'Resultado no disponible');const me=extractPlayers(battle).find(x=>(x.tag||'').toUpperCase()===tag.toUpperCase());const b=me?.brawler||null;const image=b?.id?brawlerImage(b.id):'';return `<div class="battle"><div class="battle-left">${image?`<img src="${image}" alt="" onerror="this.style.display='none'">`:''}<div><strong>${escapeHtml(event.map||'Mapa no disponible')}</strong><div class="notice">${escapeHtml(mode)} · ${escapeHtml(b?.name||'Brawler no identificado')}</div></div></div><div><span class="pill">${escapeHtml(result)}</span><div class="notice">${escapeHtml(item.battleTime||'')}</div></div></div>`}).join('')}catch(e){showError(target,e.message)}}
+async function loadBrawlers(){try{const d=await api('/api/brawlers');currentBrawlers=d.items||[];$('brawlerSelect').innerHTML=currentBrawlers.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('')}catch{$('brawlerSelect').innerHTML='<option value="">No se pudieron cargar</option>'}}
 $('rankType').addEventListener('change',()=>$('brawlerSelect').classList.toggle('hidden',$('rankType').value!=='brawlers'));
 $('countrySearch').addEventListener('input',filterCountries);
-
-async function loadRanking(){
-const country=$('rankCountry').value;
-const type=$('rankType').value;
-const target=$('rankingResult');
-target.textContent='Cargando clasificación…';
-try{
-let url=`/api/rankings/${country}/${type}`;
-if(type==='brawlers'){
-const id=$('brawlerSelect').value;
-if(!id)throw new Error('Selecciona un brawler.');
-url=`/api/rankings/${country}/brawlers/${id}`;
-}
-const d=await api(url);
-const items=d.items||[];
-if(!items.length){
-target.innerHTML='<p class="notice">No hay resultados para esta clasificación.</p>';
-return;
-}
-const isClub=type==='clubs';
-target.innerHTML=`
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>${isClub?'Club':'Jugador'}</th>
-<th>Trofeos</th>
-<th>${isClub?'Miembros':'Club'}</th>
-</tr>
-</thead>
-<tbody>
-${items.map((x,i)=>`
-<tr ${!isClub?`onclick="openRankedPlayer('${escapeHtml((x.tag||'').replace(/^#/,''))}')" title="Abrir perfil"`:''}>
-<td><span class="rank-num">${number(x.rank||i+1)}</span></td>
-<td><strong>${escapeHtml(x.name||'—')}</strong><div class="tag">${escapeHtml(x.tag||'')}</div></td>
-<td>🏆 ${number(x.trophies)}</td>
-<td>${isClub?number(x.memberCount):escapeHtml(x.club?.name||'—')}</td>
-</tr>`).join('')}
-</tbody>
-</table>
-</div>
-${!isClub?'<p class="notice">Pulsa un jugador para abrir su perfil.</p>':''}`;
-}catch(e){
-showError(target,e.message);
-}
-}
-
-async function openRankedPlayer(tag){
-if(!tag)return;
-try{
-$('rankingResult').insertAdjacentHTML('afterbegin','<p class="loading">Abriendo perfil…</p>');
-const p=await api(`/api/player/${encodeURIComponent(tag)}`);
-openProfile(p,tag);
-}catch(e){
-showError($('rankingResult'),e.message);
-}
-}
-
-/* BUSCADOR RANKED DE BRAWLHUB */
-function searchRankedPlayer(){
-const input=$('rankedTag');
-const target=$('rankedSearchResult');
-const tag=input.value.trim().replace(/^#/,'').toUpperCase();
-
-if(!tag||tag.length>20||!/^[A-Z0-9]+$/.test(tag)){
-showError(target,'Introduce una etiqueta válida.');
-return;
-}
-
-const url=`https://brawlhub.gg/player/${encodeURIComponent(tag)}/`;
-
-target.innerHTML=`Perfil de <strong>#${escapeHtml(tag)}</strong>: <a href="${url}" target="_blank" rel="noopener noreferrer">abrir perfil Ranked ↗</a>`;
-}
-
-$('rankedTag').addEventListener('keydown',e=>{
-if(e.key==='Enter')searchRankedPlayer();
-});
-
-$('tagInput').addEventListener('keydown',e=>{
-if(e.key==='Enter')searchPlayer();
-});
-
-initCountries();
-loadBrawlers();
+async function loadRanking(){const country=$('rankCountry').value,type=$('rankType').value,target=$('rankingResult');target.textContent='Cargando clasificación…';try{let url=`/api/rankings/${country}/${type}`;if(type==='brawlers'){const id=$('brawlerSelect').value;if(!id)throw new Error('Selecciona un brawler.');url=`/api/rankings/${country}/brawlers/${id}`}const d=await api(url);const items=d.items||[];if(!items.length){target.innerHTML='<p class="notice">No hay resultados para esta clasificación.</p>';return}const isClub=type==='clubs';target.innerHTML=`<div class="table-wrap"><table><thead><tr><th>#</th><th>${isClub?'Club':'Jugador'}</th><th>Trofeos</th><th>${isClub?'Miembros':'Club'}</th></tr></thead><tbody>${items.map((x,i)=>`<tr ${!isClub?`onclick="openRankedPlayer('${escapeHtml((x.tag||'').replace(/^#/,''))}')" title="Abrir perfil"`:''}><td><span class="rank-num">${number(x.rank||i+1)}</span></td><td><strong>${escapeHtml(x.name||'—')}</strong><div class="tag">${escapeHtml(x.tag||'')}</div></td><td>🏆 ${number(x.trophies)}</td><td>${isClub?number(x.memberCount):escapeHtml(x.club?.name||'—')}</td></tr>`).join('')}</tbody></table></div>${!isClub?'<p class="notice">Pulsa un jugador para abrir su perfil.</p>':''}`}catch(e){showError(target,e.message)}}
+async function openRankedPlayer(tag){if(!tag)return;try{$('rankingResult').insertAdjacentHTML('afterbegin','<p class="loading">Abriendo perfil…</p>');const p=await api(`/api/player/${encodeURIComponent(tag)}`);openProfile(p,tag)}catch(e){showError($('rankingResult'),e.message)}}
+let rankedLoaded=false;let rankedItems=[];
+function showRankedMode(mode){const top=mode==='top';$('rankedTopPanel').classList.toggle('hidden',!top);$('rankedLookupPanel').classList.toggle('hidden',top);$('rankedTopTab').classList.toggle('active',top);$('rankedLookupTab').classList.toggle('active',!top);}
+function renderRanked(data){rankedItems=data.items||[];$('rankedUpdated').textContent=`Actualizado: ${data.updated||'sin fecha'} · ${rankedItems.length} jugadores recibidos`;const top=rankedItems.slice(0,3);$('rankedPodium').innerHTML=top.length?`<div class="ranked-podium">${top.map((x,i)=>`<article><small>${['🥇 1.º','🥈 2.º','🥉 3.º'][i]}</small><strong>${escapeHtml(x.name||'Jugador')}</strong><small>${escapeHtml(x.league||'Rango no indicado')}</small><strong>${number(x.points)} pts</strong></article>`).join('')}</div>`:'';if(!rankedItems.length){$('rankedResult').innerHTML='<p class="notice">BrawlHub no ha devuelto jugadores. Prueba de nuevo en unos segundos.</p>';return}$('rankedResult').innerHTML=`<div class="table-wrap"><table class="ranked-table"><thead><tr><th>Puesto</th><th>Jugador</th><th>Rango</th><th>Puntos</th></tr></thead><tbody>${rankedItems.map(x=>`<tr class="ranked-player" onclick="lookupRanked('${escapeHtml(x.tag||'')}')"><td><span class="rank-num">${number(x.position)}</span></td><td><strong>${escapeHtml(x.name||'—')}</strong><div class="tag">#${escapeHtml(x.tag||'')}</div></td><td>${escapeHtml(x.league||'—')}</td><td class="ranked-points">${number(x.points)}</td></tr>`).join('')}</tbody></table></div><p class="notice">Pulsa un jugador para ver su ficha Ranked.</p>`;}
+async function loadRanked(){const btn=$('refreshRankedBtn');btn.disabled=true;$('rankedResult').textContent='Consultando el Top 200 de BrawlHub…';try{const d=await api('/api/ranked');renderRanked(d);rankedLoaded=true}catch(e){showError($('rankedResult'),e.message)}finally{btn.disabled=false}}
+async function lookupRanked(tag){if(!tag)return;showRankedMode('lookup');$('rankedTag').value=tag;$('rankedPlayerResult').textContent='Consultando ficha Ranked…';try{const d=await api(`/api/ranked/player/${encodeURIComponent(tag)}`);renderRankedPlayer(d)}catch(e){showError($('rankedPlayerResult'),e.message)}}
+function renderRankedPlayer(p){$('rankedPlayerResult').innerHTML=`<div class="profile-top"><div class="player-head"><div><div class="player-name">${escapeHtml(p.name||'Jugador')}</div><div class="tag">#${escapeHtml(p.tag||'')}</div></div><span class="pill">RANKED</span></div><div class="stat-grid"><div class="stat"><small>RANGO ACTUAL</small><strong>${escapeHtml(p.league||'—')}</strong></div><div class="stat"><small>PUNTOS ACTUALES</small><strong>${number(p.points)}</strong></div><div class="stat"><small>MEJOR RANGO</small><strong>${escapeHtml(p.bestLeague||'—')}</strong></div><div class="stat"><small>MEJORES PUNTOS</small><strong>${number(p.bestPoints)}</strong></div><div class="stat"><small>POSICIÓN TOP 200</small><strong>${p.position?`#${number(p.position)}`:'—'}</strong></div></div></div>`;}
+async function searchRanked(){const tag=$('rankedTag').value.trim().replace(/^#/,'').toUpperCase();if(!tag){showError($('rankedPlayerResult'),'Escribe una etiqueta de jugador.');return}lookupRanked(tag)}
+$('rankedTag').addEventListener('keydown',e=>{if(e.key==='Enter')searchRanked()});
+$('tagInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchPlayer()});initCountries();loadBrawlers();loadRanked();
 </script>
-</body>
-</html>
+</body></html>
