@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -85,8 +86,6 @@ input:focus,select:focus{border-color:var(--yellow)}
 .stat{background:#10163080;border:1px solid #ffffff16;padding:15px;border-radius:15px}
 .stat-label{font-size:12px;color:#c5cdec;font-weight:900}
 .stat-value{font-size:25px;font-weight:1000;color:var(--yellow);margin-top:4px}
-
-/* RANKED */
 .ranked-panel{margin-top:18px;padding:22px;border-radius:20px;background:linear-gradient(130deg,#252d55,#171d39);border:1px solid #ffcf3240}
 .ranked-heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
 .ranked-badge{width:105px;height:105px;object-fit:contain;filter:drop-shadow(0 5px 8px #0008)}
@@ -103,8 +102,6 @@ input:focus,select:focus{border-color:var(--yellow)}
 .ranked-card .ranked-badge{width:85px;height:85px;flex-shrink:0}
 .ranked-card-title{color:var(--muted);font-size:12px;font-weight:1000}
 .ranked-card-name{color:var(--yellow);font-size:22px;font-weight:1000;overflow-wrap:anywhere}
-
-/* PESTAÑAS Y BRAWLERS */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .tab{border:0;border-radius:12px;padding:12px 18px;background:#30395f;color:white;font-weight:1000}
 .tab.active{background:var(--yellow);color:#38203d}
@@ -131,8 +128,6 @@ input:focus,select:focus{border-color:var(--yellow)}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);font-weight:900;background:#ffffff08;border-radius:15px}
 footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:800}
 .hidden{display:none!important}
-
-/* NUEVA PANTALLA DEL BRAWLER */
 .brawler-detail-hero{
   background:linear-gradient(130deg,#293b78,#452b70,#a04b64);
   border:1px solid #ffffff20;border-radius:25px;padding:25px;margin-top:18px
@@ -149,7 +144,6 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
 .brawler-ability{display:flex;align-items:center;gap:12px;background:#ffffff09;padding:10px;border-radius:12px}
 .brawler-ability img{width:48px;height:48px;object-fit:contain}
 .skin-unavailable{color:var(--muted);font-weight:800}
-
 @media(max-width:750px){
   header{height:auto;min-height:70px;padding:12px 4%;gap:8px;flex-wrap:wrap}
   .logo{font-size:20px}nav{width:100%;overflow-x:auto}
@@ -179,7 +173,6 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
 </header>
 
 <main>
-
 <section id="home" class="page active">
   <div class="hero">
     <span class="hero-tag">LA COMUNIDAD BRAWL STARS</span>
@@ -187,14 +180,12 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
     <p>Explora jugadores, descubre estadísticas, consulta rankings mundiales y conoce a los mejores Brawlers.</p>
     <button class="primary" onclick="showPage('ranking')">EXPLORAR TOP MUNDIAL →</button>
   </div>
-
   <h2 class="section-title">¿QUÉ QUIERES <span>EXPLORAR?</span></h2>
   <div class="grid-3">
     <div class="feature"><div class="emoji">🌍</div><h3>Top Mundial</h3><p>Consulta los rankings disponibles por país y categoría.</p><button class="secondary" onclick="showPage('ranking')" style="margin-top:15px">Ver rankings</button></div>
     <div class="feature"><div class="emoji">👤</div><h3>Perfiles</h3><p>Busca jugadores y revisa sus estadísticas y Brawlers.</p><button class="secondary" onclick="showPage('players')" style="margin-top:15px">Buscar jugador</button></div>
     <div class="feature"><div class="emoji">🛡️</div><h3>Brawl Shield</h3><p>Información sobre análisis y revisión de actividad.</p><button class="secondary" onclick="showPage('shield')" style="margin-top:15px">Ver sección</button></div>
   </div>
-
   <h2 class="section-title">BUSCAR <span>JUGADOR</span></h2>
   <div class="panel">
     <div class="search-row">
@@ -250,7 +241,6 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
   <div id="profileContent" style="margin-top:18px"><div class="empty">Cargando perfil...</div></div>
 </section>
 
-<!-- NUEVA PANTALLA COMPLETA DEL BRAWLER -->
 <section id="brawlerDetail" class="page">
   <button class="secondary" onclick="showPage('profile')">← VOLVER AL PERFIL</button>
   <div id="brawlerDetailContent" style="margin-top:18px">
@@ -273,8 +263,8 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
     <div class="feature"><div class="emoji">🚧</div><h3>Funciones futuras</h3><p>Las herramientas avanzadas todavía no están activas.</p></div>
   </div>
 </section>
-
 </main>
+
 <footer>BRAWLIDOSKI · Comunidad Brawl Stars · Datos sujetos a disponibilidad de la API</footer>
 
 <script>
@@ -383,7 +373,6 @@ function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-/* INSIGNIAS RANKED */
 function getRankedBadge(rank){
   const value=String(rank||"").toUpperCase();
   const tiers=[
@@ -401,7 +390,6 @@ function rankedDetail(label,value){
   return `<div class="detail"><span>${escapeHTML(label)}</span><span>${escapeHTML(shown)}</span></div>`;
 }
 
-/* PERFIL */
 function renderProfile(p){
   const brawlers=p.brawlers||[];
   const rankedName=p.rankedRankName||p.ranked?.league||p.ranked?.rankName||p.ranked?.rank||"No disponible";
@@ -516,7 +504,6 @@ function renderProfile(p){
   });
 }
 
-/* NUEVA PANTALLA DE BRAWLER */
 function openBrawlerDetail(brawlerId){
   if(!currentPlayer||!currentPlayer.brawlers)return;
   const b=currentPlayer.brawlers.find(item=>Number(item.id)===Number(brawlerId));
@@ -534,11 +521,7 @@ function renderBrawlerDetail(b){
   const starPowers=b.starPowers||[];
   const gears=b.gears||[];
   const hyperCharges=b.hyperCharges||[];
-
   const brawlerImage=`https://cdn.brawlify.com/brawlers/borderless/${Number(b.id)}.png`;
-
-  // Si el objeto de skin incluye una URL de imagen, la usamos.
-  // La API oficial normalmente proporciona el nombre y el ID, no la imagen.
   const skinImage=skin?.imageUrl||skin?.image||null;
 
   function abilityList(items){
@@ -576,7 +559,6 @@ function renderBrawlerDetail(b){
           </div>
         </div>
       </div>
-
       <div class="brawler-detail-section">
         <h3>🎨 SKIN EQUIPADA</h3>
         ${skin?`
@@ -598,7 +580,6 @@ function renderBrawlerDetail(b){
         `}
       </div>
     </div>
-
     <div class="panel brawler-detail-section">
       <h3>⚙️ HABILIDADES Y EQUIPAMIENTO</h3>
       <h4>⭐ Gadgets</h4>
@@ -610,7 +591,6 @@ function renderBrawlerDetail(b){
       <h4>⚡ Hipercargas</h4>
       <div class="brawler-detail-items">${abilityList(hyperCharges)}</div>
     </div>
-
     <div class="panel brawler-detail-section">
       <h3>📊 ESTADÍSTICAS</h3>
       <div class="stat-detail-grid">
@@ -662,7 +642,6 @@ async function loadBattlelog(tag){
   }
 }
 
-/* PAÍSES */
 function createLetters(){
   const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   $("letters").innerHTML=letters.map(letter=>
@@ -695,7 +674,6 @@ function selectCountry(code,name){
   loadRanking();
 }
 
-/* BRAWLERS Y RANKINGS */
 async function loadBrawlers(){
   try{
     const data=await api("/api/brawlers");
@@ -704,6 +682,7 @@ async function loadBrawlers(){
       allBrawlers.map(b=>`<option value="${Number(b.id)}">${escapeHTML(b.name)}</option>`).join("");
   }catch(error){console.error("No se pudieron cargar los Brawlers",error)}
 }
+
 async function loadRanking(){
   const type=$("rankType").value;
   const brawlerSelect=$("rankBrawler");
@@ -742,6 +721,7 @@ async function loadRanking(){
     }).join("");
   }catch(error){$("rankingStatus").textContent="No se pudo cargar el ranking: "+error.message}
 }
+
 async function openRankedPlayer(tag){
   if(!tag)return;
   previousPage="ranking";
