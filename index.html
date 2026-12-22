@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="es">
 <head>
@@ -43,6 +42,9 @@ button:disabled{opacity:.55;cursor:wait}
 .notice{color:var(--muted);font-size:12px;line-height:1.5}
 .error{color:var(--red)}
 .good{color:var(--green)}
+.player-row{cursor:pointer;transition:background .15s}
+.player-row:hover{background:#263a60}
+.player-row td:nth-child(2){color:#8bc5ff}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px;margin-top:12px}
 table{width:100%;border-collapse:collapse;min-width:520px}
 th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px}
@@ -203,6 +205,7 @@ function renderPlayer(p, tag, target) {
     return `<article class="brawler${i>=12&&!showAllBrawlers?' hidden':''}" data-brawler-index="${i}">${image}<strong>${escapeHtml(b.name)}</strong><span>🏆 ${number(b.trophies)} copas</span><span class="brawler-power">💪 Fuerza ${number(b.power)} · Rango ${number(b.rank)}</span></article>`;
   }).join("");
   target.innerHTML = `
+    <div class="controls" style="margin-bottom:12px"><button onclick="document.querySelector('#ranking').scrollIntoView({behavior:'smooth'})">← VOLVER AL RANKING</button></div>
     <div class="player-head"><div><div class="player-name">${escapeHtml(p.name || "Jugador")}</div><div class="tag">${escapeHtml(p.tag || "#"+tag)} · ${club}</div></div><span class="pill">⭐ PERFIL</span></div>
     <div class="ranked-card">
       <div class="ranked-top"><strong>🏅 RANKED</strong><span class="pill">${season != null ? `TEMP. ${number(season)}` : "COMPETITIVO"}</span></div>
@@ -308,6 +311,20 @@ $("rankLetter").addEventListener("change", updateCountryOptions);
 $("rankType").addEventListener("change", () => {
   $("brawlerSelect").classList.toggle("hidden", $("rankType").value !== "brawlers");
 });
+async function openRankedPlayer(tag) {
+  const target = $("playerResult");
+  if (!tag) return;
+  target.textContent = "Cargando perfil del jugador…";
+  document.querySelector("#jugadores").scrollIntoView({behavior:"smooth"});
+  try {
+    const p = await api(`/api/player/${encodeURIComponent(tag.replace(/^#/, ""))}`);
+    showAllBrawlers = false;
+    await loadBrawlerImages();
+    renderPlayer(p, tag, target);
+  } catch (e) {
+    showError(target, `No se pudo abrir el perfil: ${e.message}`);
+  }
+}
 async function loadRanking() {
   const country = $("rankCountry").value;
   const type = $("rankType").value;
@@ -326,7 +343,8 @@ async function loadRanking() {
     if (!items.length) { target.innerHTML = '<p class="notice">La API no ha devuelto resultados para esta clasificación.</p>'; return; }
     const isClub = type === "clubs";
     const countryName = country === "global" ? "MUNDIAL" : (availableCountries.find(c=>c.code===country)?.name || country);
-    target.innerHTML = `<div class="player-head"><h3>🌍 TOP ${escapeHtml(countryName)}</h3><span class="pill">${items.length} RESULTADOS</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>${isClub ? "Club" : "Jugador"}</th><th>Trofeos</th><th>${isClub ? "Miembros" : "Club"}</th></tr></thead><tbody>${items.map((x,i)=>`<tr><td>${number(x.rank || i+1)}</td><td><strong>${escapeHtml(x.name)}</strong><div class="tag">${escapeHtml(x.tag || "")}</div></td><td>🏆 ${number(x.trophies)}</td><td>${isClub ? number(x.memberCount) : escapeHtml(x.club?.name || "—")}</td></tr>`).join("")}</tbody></table></div>`;
+    target.innerHTML = `<div class="player-head"><h3>🌍 TOP ${escapeHtml(countryName)}</h3><span class="pill">${items.length} RESULTADOS</span></div><p class="notice">${isClub ? "Clubes" : "Pulsa cualquier jugador para abrir su perfil y estadísticas."}</p><div class="table-wrap"><table><thead><tr><th>#</th><th>${isClub ? "Club" : "Jugador"}</th><th>Trofeos</th><th>${isClub ? "Miembros" : "Club"}</th></tr></thead><tbody>${items.map((x,i)=>`<tr ${!isClub && x.tag ? `class="player-row" data-player-tag="${escapeHtml(x.tag)}" title="Abrir perfil de ${escapeHtml(x.name)}"` : ""}><td>${number(x.rank || i+1)}</td><td><strong>${escapeHtml(x.name)}</strong><div class="tag">${escapeHtml(x.tag || "")}</div></td><td>🏆 ${number(x.trophies)}</td><td>${isClub ? number(x.memberCount) : escapeHtml(x.club?.name || "—")}</td></tr>`).join("")}</tbody></table></div>`;
+    if (!isClub) target.querySelectorAll(".player-row").forEach(row => row.addEventListener("click", () => openRankedPlayer(row.dataset.playerTag)));
   } catch(e) { showError(target, e.message); }
 }
 initCountries();
