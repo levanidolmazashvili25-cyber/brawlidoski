@@ -1,5 +1,7 @@
+
 import os
 import re
+from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import quote
 from datetime import datetime, timezone
@@ -12,8 +14,14 @@ app = Flask(__name__)
 API_BASE = "https://api.brawlstars.com/v1"
 TOKEN = os.getenv("BRAWL_API_TOKEN")
 TIMEOUT = 18
-BRAWLHUB_RANKED_URL = "https://brawlhub.gg/leaderboards/ranked/"
 
+BRAWLHUB_RANKED_URL = "https://brawlhub.gg/leaderboards/ranked/"
+BRAWLHUB_PLAYER_URL = "https://brawlhub.gg/player/"
+
+
+# --------------------------------------------------
+# INICIO Y CONFIGURACIÓN
+# --------------------------------------------------
 
 @app.get("/")
 def home():
@@ -39,6 +47,7 @@ def api_get(path, params=None):
             params=params or {},
             timeout=TIMEOUT
         )
+
     except requests.RequestException:
         return {
             "error": "No se pudo conectar con la API de Brawl Stars."
@@ -57,6 +66,7 @@ def api_get(path, params=None):
             or payload.get("reason")
             or "No se pudo completar la consulta."
         )
+
         return {
             "error": message,
             "api_status": response.status_code
@@ -67,12 +77,15 @@ def api_get(path, params=None):
 
 def clean_tag(raw_tag):
     tag = raw_tag.strip().upper().replace("#", "")
-    return (
+
+    if (
         tag
-        if tag and len(tag) <= 20
+        and len(tag) <= 20
         and re.fullmatch(r"[A-Z0-9]+", tag)
-        else None
-    )
+    ):
+        return tag
+
+    return None
 
 
 def clean_country(raw_country):
@@ -81,29 +94,48 @@ def clean_country(raw_country):
     if country == "GLOBAL":
         return "global"
 
-    return (
-        country
-        if re.fullmatch(r"[A-Z]{2}", country)
-        else None
-    )
+    if re.fullmatch(r"[A-Z]{2}", country):
+        return country
 
+    return None
+
+
+# --------------------------------------------------
+# LECTURA DEL TOP 200 DE BRAWLHUB
+# --------------------------------------------------
 
 class RankedLinkParser(HTMLParser):
-    """Extrae enlaces de jugadores del HTML público de BrawlHub."""
+    """
+    Extrae exclusivamente los jugadores de la sección
+    'Current names' de BrawlHub.
+
+    Evita mezclar las temporadas anteriores.
+    """
 
     def __init__(self):
         super().__init__()
+
         self.items = []
         self.current = None
 
+        self.collecting = False
+        self.section_found = False
+        self.section_finished = False
+
     def handle_starttag(self, tag, attrs):
+        if not self.collecting:
+            return
+
         if tag.lower() != "a":
             return
 
         attrs = dict(attrs)
         href = attrs.get("href", "")
 
-        match = re.search(r"/player/([A-Za-z0-9]+)/?", href)
+        match = re.search(
+            r"/player/([A-Za-z0-9]+)/?",
+            href
+        )
 
         if match:
             self.current = {
@@ -112,25 +144,48 @@ class RankedLinkParser(HTMLParser):
             }
 
     def handle_data(self, data):
+        clean = re.sub(r"\s+", " ", data).strip()
+
+        # Inicio de la lista de la temporada actual.
+        if clean == "Current names":
+            self.collecting = True
+            self.section_found = True
+            return
+
+        # Fin de la lista actual.
+        if self.collecting and clean.startswith("Based on "):
+            self.collecting = False
+            self.section_finished = True
+            return
+
         if self.current is not None:
-            self.current["text"] += " " + data.strip()
+            self.current["text"] += " " + data
 
     def handle_endtag(self, tag):
-        if tag.lower() == "a" and self.current is not None:
-            item = self.current
-            self.current = None
+        if tag.lower() != "a":
+            return
 
-            item["text"] = re.sub(
-                r"\s+",
-                " ",
-                item["text"]
-            ).strip()
+        if self.current is None:
+            return
 
-            if item["text"] and not any(
-                x["tag"] == item["tag"]
-                for x in self.items
-            ):
-                self.items.append(item)
+        item = self.current
+        self.current = None
+
+        item["text"] = re.sub(
+            r"\s+",
+            " ",
+            item["text"]
+        ).strip()
+
+        # Solo aceptamos filas con posición al principio.
+        if not re.match(r"^#\s*\d+", item["text"]):
+            return
+
+        if not any(
+            existing["tag"] == item["tag"]
+            for existing in self.items
+        ):
+            self.items.append(item)
 
 
 def fetch_brawlhub_html(url):
@@ -140,7 +195,7 @@ def fetch_brawlhub_html(url):
             "AppleWebKit/537.36 Chrome/120 Safari/537.36"
         ),
         "Accept": "text/html,application/xhtml+xml,*/*",
-        "Accept-Language": "en-US,en;q=0.9,es;q=0.8"
+        "Accept-Language": "en-US,en;q=0.9"
     }
 
     response = requests.get(
@@ -150,55 +205,72 @@ def fetch_brawlhub_html(url):
     )
 
     response.raise_for_status()
+
     return response.text
 
 
-def parse_ranked_entry(raw, index):
+def parse_ranked_entry(raw):
     text = raw["text"]
 
-    rank_match = re.search(r"#\s*(\d+)", text)
-    points_match = re.search(r"([\d,]+)\s*$", text)
+    # Posición real.
+    rank_match = re.match(
+        r"^\s*#\s*(\d+)",
+        text
+    )
 
-    league_match = re.search(
-        r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
-        r"(?:\s+[IVX]+)?\b",
-        text,
+    if not rank_match:
+        return None
+
+    position = int(rank_match.group(1))
+
+    # Puntos al final del texto.
+    points_match = re.search(
+        r"([\d,]+)\s*$",
+        text
+    )
+
+    if not points_match:
+        return None
+
+    points = int(
+        points_match.group(1).replace(",", "")
+    )
+
+    # Quitamos posición y puntos.
+    name = text[rank_match.end():points_match.start()].strip()
+
+    # BrawlHub puede mostrar la división III, II o I.
+    division_match = re.search(
+        r"\b(III|II|I|IV)\s*$",
+        name,
         re.I
     )
 
-    position = (
-        int(rank_match.group(1))
-        if rank_match
-        else index + 1
+    league = "—"
+
+    if division_match:
+        league = division_match.group(1).upper()
+
+        name = name[:division_match.start()].strip()
+
+    # Por si BrawlHub devuelve el nombre completo del rango.
+    full_league_match = re.search(
+        r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
+        r"(?:\s+(III|II|I|IV))?\s*$",
+        name,
+        re.I
     )
 
-    points = (
-        int(points_match.group(1).replace(",", ""))
-        if points_match
-        else None
-    )
+    if full_league_match:
+        league = full_league_match.group(0).title()
 
-    league = (
-        league_match.group(0).title()
-        if league_match
-        else "—"
-    )
+        name = name[:full_league_match.start()].strip()
 
-    name = text
-
-    if rank_match:
-        name = name[rank_match.end():].strip()
-
-    if points_match:
-        name = name[:points_match.start()].strip()
-
-    if league_match:
-        name = name.replace(
-            league_match.group(0),
-            " "
-        ).strip()
-
-    name = re.sub(r"\s+", " ", name).strip(" ·|-")
+    name = re.sub(
+        r"\s+",
+        " ",
+        name
+    ).strip(" ·|-")
 
     return {
         "position": position,
@@ -209,59 +281,60 @@ def parse_ranked_entry(raw, index):
     }
 
 
+def get_ranked_items():
+    html = fetch_brawlhub_html(BRAWLHUB_RANKED_URL)
+
+    parser = RankedLinkParser()
+    parser.feed(html)
+    parser.close()
+
+    if not parser.section_found:
+        raise ValueError(
+            "No se encontró la sección Current names de BrawlHub."
+        )
+
+    if not parser.items:
+        raise ValueError(
+            "No se encontraron jugadores en la temporada actual."
+        )
+
+    parsed = []
+
+    for raw in parser.items:
+        item = parse_ranked_entry(raw)
+
+        if item:
+            parsed.append(item)
+
+    # Una sola entrada por posición.
+    unique_positions = {}
+
+    for item in parsed:
+        position = item["position"]
+
+        if position not in unique_positions:
+            unique_positions[position] = item
+
+    result = sorted(
+        unique_positions.values(),
+        key=lambda item: item["position"]
+    )
+
+    return result[:200]
+
+
+# --------------------------------------------------
+# TOP 200 RANKED
+# --------------------------------------------------
+
 @app.get("/api/ranked")
 def ranked_top():
     try:
-        collected = []
-        seen = set()
-
-        # Intentamos recuperar las páginas del Top 200.
-        for page in range(1, 21):
-
-            url = (
-                BRAWLHUB_RANKED_URL
-                if page == 1
-                else f"{BRAWLHUB_RANKED_URL}?page={page}"
-            )
-
-            html = fetch_brawlhub_html(url)
-
-            parser = RankedLinkParser()
-            parser.feed(html)
-
-            new_items = [
-                x for x in parser.items
-                if x["tag"] not in seen
-            ]
-
-            if not new_items:
-                break
-
-            for item in new_items:
-                seen.add(item["tag"])
-                collected.append(item)
-
-            if len(collected) >= 200:
-                break
-
-        parsed = [
-            parse_ranked_entry(x, i)
-            for i, x in enumerate(collected)
-        ]
-
-        parsed.sort(key=lambda x: x["position"])
-
-        if not parsed:
-            return jsonify({
-                "error": (
-                    "BrawlHub no ha devuelto filas del Top 200. "
-                    "Puede haber cambiado su página."
-                )
-            }), 502
+        items = get_ranked_items()
 
         return jsonify({
-            "items": parsed[:200],
-            "count": len(parsed),
+            "items": items,
+            "count": len(items),
             "updated": datetime.now(
                 timezone.utc
             ).strftime("%d/%m/%Y %H:%M UTC"),
@@ -269,19 +342,23 @@ def ranked_top():
         })
 
     except requests.RequestException as exc:
+        app.logger.exception("Error consultando BrawlHub")
+
         return jsonify({
             "error": f"No se pudo consultar BrawlHub: {exc}"
         }), 502
 
-    except Exception:
-        app.logger.exception(
-            "Error leyendo el ranking Ranked de BrawlHub"
-        )
+    except Exception as exc:
+        app.logger.exception("Error leyendo Ranked")
 
         return jsonify({
-            "error": "No se pudo interpretar el ranking de BrawlHub."
+            "error": str(exc)
         }), 502
 
+
+# --------------------------------------------------
+# PERFIL RANKED DE UN JUGADOR
+# --------------------------------------------------
 
 @app.get("/api/ranked/player/<path:raw_tag>")
 def ranked_player(raw_tag):
@@ -294,12 +371,56 @@ def ranked_player(raw_tag):
 
     try:
         url = (
-            f"https://brawlhub.gg/player/"
-            f"{quote(tag, safe='')}/"
+            BRAWLHUB_PLAYER_URL
+            + quote(tag, safe="")
+            + "/"
         )
 
         html = fetch_brawlhub_html(url)
 
+        # Nombre desde el título de la página.
+        title_match = re.search(
+            r"<title[^>]*>(.*?)</title>",
+            html,
+            re.I | re.S
+        )
+
+        name = tag
+
+        if title_match:
+            title = unescape(
+                re.sub(
+                    r"<[^>]+>",
+                    " ",
+                    title_match.group(1)
+                )
+            ).strip()
+
+            title = re.sub(
+                r"\s*[|—-]\s*BrawlHub GG.*$",
+                "",
+                title,
+                flags=re.I
+            )
+
+            title = re.sub(
+                r"\s*[|—-]\s*Brawl Stars player.*$",
+                "",
+                title,
+                flags=re.I
+            )
+
+            title = re.sub(
+                r"\s+#?" + re.escape(tag) + r"\s*$",
+                "",
+                title,
+                flags=re.I
+            ).strip()
+
+            if title:
+                name = title
+
+        # Texto visible de la página.
         text = re.sub(
             r"<script\b[^>]*>.*?</script>",
             " ",
@@ -314,9 +435,11 @@ def ranked_player(raw_tag):
             flags=re.I | re.S
         )
 
-        text = re.sub(r"<[^>]+>", " ", text)
-
-        from html import unescape
+        text = re.sub(
+            r"<[^>]+>",
+            " ",
+            text
+        )
 
         text = re.sub(
             r"\s+",
@@ -324,31 +447,22 @@ def ranked_player(raw_tag):
             unescape(text)
         )
 
-        name_match = re.search(
-            r"#\s*" + re.escape(tag)
-            + r"\s+(.+?)\s+(?:TROPHY ROAD|WINS|RANKED)",
-            text,
-            re.I
-        )
-
+        # Rango actual.
         current = re.search(
             r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
-            r"(?:\s+[IVX]+)?\s+CURRENT\s+([\d,]+)",
+            r"(?:\s+(III|II|I|IV))?"
+            r"\s+CURRENT\s+([\d,]+)",
             text,
             re.I
         )
 
+        # Mejor rango histórico.
         best = re.search(
             r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
-            r"(?:\s+[IVX]+)?\s+HIGHEST\s+([\d,]+)",
+            r"(?:\s+(III|II|I|IV))?"
+            r"\s+HIGHEST\s+([\d,]+)",
             text,
             re.I
-        )
-
-        name = (
-            name_match.group(1).strip()
-            if name_match
-            else tag
         )
 
         if not current and not best:
@@ -359,25 +473,50 @@ def ranked_player(raw_tag):
                 )
             }), 404
 
+        # Posición en el Top 200 de BrawlHub.
+        position_match = re.search(
+            r"#(\d+)\s+Ranked",
+            text,
+            re.I
+        )
+
+        current_league = "—"
+        current_points = None
+
+        if current:
+            current_league = current.group(1).title()
+
+            if current.group(2):
+                current_league += " " + current.group(2).upper()
+
+            current_points = int(
+                current.group(3).replace(",", "")
+            )
+
+        best_league = "—"
+        best_points = None
+
+        if best:
+            best_league = best.group(1).title()
+
+            if best.group(2):
+                best_league += " " + best.group(2).upper()
+
+            best_points = int(
+                best.group(3).replace(",", "")
+            )
+
         return jsonify({
             "tag": tag,
             "name": name,
-            "league": (
-                current.group(1).title()
-                if current else "—"
+            "position": (
+                int(position_match.group(1))
+                if position_match else None
             ),
-            "points": (
-                int(current.group(2).replace(",", ""))
-                if current else None
-            ),
-            "bestLeague": (
-                best.group(1).title()
-                if best else "—"
-            ),
-            "bestPoints": (
-                int(best.group(2).replace(",", ""))
-                if best else None
-            )
+            "league": current_league,
+            "points": current_points,
+            "bestLeague": best_league,
+            "bestPoints": best_points
         })
 
     except requests.RequestException as exc:
@@ -385,6 +524,17 @@ def ranked_player(raw_tag):
             "error": f"No se pudo consultar BrawlHub: {exc}"
         }), 502
 
+    except Exception:
+        app.logger.exception("Error leyendo perfil Ranked")
+
+        return jsonify({
+            "error": "No se pudo interpretar el perfil Ranked."
+        }), 502
+
+
+# --------------------------------------------------
+# ESTADO DEL SERVIDOR
+# --------------------------------------------------
 
 @app.get("/api/health")
 def health():
@@ -393,6 +543,10 @@ def health():
         "token_configured": bool(TOKEN)
     })
 
+
+# --------------------------------------------------
+# JUGADORES
+# --------------------------------------------------
 
 @app.get("/api/player/<path:raw_tag>")
 def player(raw_tag):
@@ -410,6 +564,10 @@ def player(raw_tag):
     return jsonify(data), status
 
 
+# --------------------------------------------------
+# HISTORIAL DE BATALLAS
+# --------------------------------------------------
+
 @app.get("/api/battlelog/<path:raw_tag>")
 def battlelog(raw_tag):
     tag = clean_tag(raw_tag)
@@ -426,11 +584,20 @@ def battlelog(raw_tag):
     return jsonify(data), status
 
 
+# --------------------------------------------------
+# BRAWLERS
+# --------------------------------------------------
+
 @app.get("/api/brawlers")
 def brawlers():
     data, status = api_get("/brawlers")
+
     return jsonify(data), status
 
+
+# --------------------------------------------------
+# RANKINGS GENERALES
+# --------------------------------------------------
 
 @app.get("/api/rankings/<country>/<kind>")
 def rankings(country, kind):
@@ -454,6 +621,10 @@ def rankings(country, kind):
     return jsonify(data), status
 
 
+# --------------------------------------------------
+# RANKING POR BRAWLER
+# --------------------------------------------------
+
 @app.get("/api/rankings/<country>/brawlers/<int:brawler_id>")
 def brawler_ranking(country, brawler_id):
     country_code = clean_country(country)
@@ -471,9 +642,13 @@ def brawler_ranking(country, brawler_id):
     return jsonify(data), status
 
 
+# --------------------------------------------------
+# EJECUCIÓN
+# --------------------------------------------------
+
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
         debug=False
     )
