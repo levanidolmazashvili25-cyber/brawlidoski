@@ -1,4 +1,3 @@
-
 import os
 import re
 from html import unescape
@@ -47,7 +46,6 @@ def api_get(path, params=None):
             params=params or {},
             timeout=TIMEOUT
         )
-
     except requests.RequestException:
         return {
             "error": "No se pudo conectar con la API de Brawl Stars."
@@ -105,27 +103,14 @@ def clean_country(raw_country):
 # --------------------------------------------------
 
 class RankedLinkParser(HTMLParser):
-    """
-    Extrae exclusivamente los jugadores de la sección
-    'Current names' de BrawlHub.
-
-    Evita mezclar las temporadas anteriores.
-    """
+    """Lee los enlaces de jugadores del ranking de BrawlHub."""
 
     def __init__(self):
         super().__init__()
-
         self.items = []
         self.current = None
 
-        self.collecting = False
-        self.section_found = False
-        self.section_finished = False
-
     def handle_starttag(self, tag, attrs):
-        if not self.collecting:
-            return
-
         if tag.lower() != "a":
             return
 
@@ -134,7 +119,8 @@ class RankedLinkParser(HTMLParser):
 
         match = re.search(
             r"/player/([A-Za-z0-9]+)/?",
-            href
+            href,
+            re.I
         )
 
         if match:
@@ -144,28 +130,11 @@ class RankedLinkParser(HTMLParser):
             }
 
     def handle_data(self, data):
-        clean = re.sub(r"\s+", " ", data).strip()
-
-        # Inicio de la lista de la temporada actual.
-        if clean == "Current names":
-            self.collecting = True
-            self.section_found = True
-            return
-
-        # Fin de la lista actual.
-        if self.collecting and clean.startswith("Based on "):
-            self.collecting = False
-            self.section_finished = True
-            return
-
         if self.current is not None:
             self.current["text"] += " " + data
 
     def handle_endtag(self, tag):
-        if tag.lower() != "a":
-            return
-
-        if self.current is None:
+        if tag.lower() != "a" or self.current is None:
             return
 
         item = self.current
@@ -177,15 +146,10 @@ class RankedLinkParser(HTMLParser):
             item["text"]
         ).strip()
 
-        # Solo aceptamos filas con posición al principio.
         if not re.match(r"^#\s*\d+", item["text"]):
             return
 
-        if not any(
-            existing["tag"] == item["tag"]
-            for existing in self.items
-        ):
-            self.items.append(item)
+        self.items.append(item)
 
 
 def fetch_brawlhub_html(url):
@@ -205,14 +169,12 @@ def fetch_brawlhub_html(url):
     )
 
     response.raise_for_status()
-
     return response.text
 
 
 def parse_ranked_entry(raw):
     text = raw["text"]
 
-    # Posición real.
     rank_match = re.match(
         r"^\s*#\s*(\d+)",
         text
@@ -221,9 +183,6 @@ def parse_ranked_entry(raw):
     if not rank_match:
         return None
 
-    position = int(rank_match.group(1))
-
-    # Puntos al final del texto.
     points_match = re.search(
         r"([\d,]+)\s*$",
         text
@@ -232,28 +191,28 @@ def parse_ranked_entry(raw):
     if not points_match:
         return None
 
+    position = int(rank_match.group(1))
+
     points = int(
         points_match.group(1).replace(",", "")
     )
 
-    # Quitamos posición y puntos.
-    name = text[rank_match.end():points_match.start()].strip()
+    name = text[
+        rank_match.end():points_match.start()
+    ].strip()
 
-    # BrawlHub puede mostrar la división III, II o I.
+    league = "—"
+
     division_match = re.search(
         r"\b(III|II|I|IV)\s*$",
         name,
         re.I
     )
 
-    league = "—"
-
     if division_match:
         league = division_match.group(1).upper()
-
         name = name[:division_match.start()].strip()
 
-    # Por si BrawlHub devuelve el nombre completo del rango.
     full_league_match = re.search(
         r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
         r"(?:\s+(III|II|I|IV))?\s*$",
@@ -262,7 +221,10 @@ def parse_ranked_entry(raw):
     )
 
     if full_league_match:
-        league = full_league_match.group(0).title()
+        league = full_league_match.group(1).title()
+
+        if full_league_match.group(2):
+            league += " " + full_league_match.group(2).upper()
 
         name = name[:full_league_match.start()].strip()
 
@@ -288,16 +250,6 @@ def get_ranked_items():
     parser.feed(html)
     parser.close()
 
-    if not parser.section_found:
-        raise ValueError(
-            "No se encontró la sección Current names de BrawlHub."
-        )
-
-    if not parser.items:
-        raise ValueError(
-            "No se encontraron jugadores en la temporada actual."
-        )
-
     parsed = []
 
     for raw in parser.items:
@@ -306,7 +258,8 @@ def get_ranked_items():
         if item:
             parsed.append(item)
 
-    # Una sola entrada por posición.
+    # La página coloca primero la temporada actual.
+    # Conservamos la primera entrada de cada posición.
     unique_positions = {}
 
     for item in parsed:
@@ -319,6 +272,12 @@ def get_ranked_items():
         unique_positions.values(),
         key=lambda item: item["position"]
     )
+
+    if not result:
+        raise ValueError(
+            "No se pudieron leer jugadores. "
+            "BrawlHub puede haber cambiado su HTML."
+        )
 
     return result[:200]
 
@@ -378,7 +337,6 @@ def ranked_player(raw_tag):
 
         html = fetch_brawlhub_html(url)
 
-        # Nombre desde el título de la página.
         title_match = re.search(
             r"<title[^>]*>(.*?)</title>",
             html,
@@ -420,7 +378,6 @@ def ranked_player(raw_tag):
             if title:
                 name = title
 
-        # Texto visible de la página.
         text = re.sub(
             r"<script\b[^>]*>.*?</script>",
             " ",
@@ -447,7 +404,6 @@ def ranked_player(raw_tag):
             unescape(text)
         )
 
-        # Rango actual.
         current = re.search(
             r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
             r"(?:\s+(III|II|I|IV))?"
@@ -456,7 +412,6 @@ def ranked_player(raw_tag):
             re.I
         )
 
-        # Mejor rango histórico.
         best = re.search(
             r"\b(PRO|MASTERS?|LEGENDARY|MYTHIC|DIAMOND|GOLD|SILVER|BRONZE)"
             r"(?:\s+(III|II|I|IV))?"
@@ -473,7 +428,6 @@ def ranked_player(raw_tag):
                 )
             }), 404
 
-        # Posición en el Top 200 de BrawlHub.
         position_match = re.search(
             r"#(\d+)\s+Ranked",
             text,
