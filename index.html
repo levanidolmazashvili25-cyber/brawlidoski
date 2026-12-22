@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAWLIDOSKI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10172b;color:white;font-family:Arial,sans-serif}
+header{background:#172440;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ffc928}
+.logo{font-size:27px;font-weight:900;color:#ffc928}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-weight:bold}
+nav a:hover{color:#ffc928}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+.hero{text-align:center;padding:55px 15px;background:linear-gradient(135deg,#174e91,#392d79);border-radius:20px}
+.hero h1{font-size:48px;margin:0;color:#ffcf32}
+.hero p{font-size:18px;color:#e3eaff}
+button{background:#ffc928;color:#20243b;border:0;border-radius:10px;padding:13px 20px;font-weight:bold;cursor:pointer}
+h2{color:#ffc928;margin-top:35px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#1b2945;border:1px solid #344565;border-radius:15px;padding:22px}
+.card h3{margin-top:0}
+.card p{color:#bdc9df}
+input{padding:13px;border-radius:9px;border:0;width:min(100%,350px);margin:8px 5px 8px 0}
+#result{color:#ffc928;white-space:pre-wrap}
+section{scroll-margin-top:20px}
+footer{text-align:center;padding:30px;color:#8493b0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚡ BRAWLIDOSKI</div>
+<nav>
+<a href="#inicio">Inicio</a>
+<a href="#jugadores">Jugadores</a>
+<a href="#ranking">Ranking</a>
+<a href="#anticheat">Anticheat</a>
+<a href="#torneos">Torneos</a>
+</nav>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+<h1>BRAWLIDOSKI</h1>
+<p>La comunidad donde los jugadores de Brawl Stars se encuentran.</p>
+<a href="#jugadores"><button>EXPLORAR PLATAFORMA</button></a>
+</section>
+
+<h2>🎮 Explora BRAWLIDOSKI</h2>
+<div class="grid">
+<div class="card" id="jugadores">
+<h3>👤 Jugadores</h3>
+<p>Busca perfiles de jugadores mediante su etiqueta.</p>
+<input id="tag" placeholder="Ejemplo: #ABC123">
+<button onclick="buscarJugador()">Buscar</button>
+<p id="result">Introduce una etiqueta para buscar.</p>
+</div>
+
+<div class="card" id="ranking">
+<h3>🏆 Ranking mundial</h3>
+<p>Consulta la clasificación mundial de trofeos.</p>
+<p>Próximamente conectado a los datos oficiales.</p>
+</div>
+
+<div class="card" id="anticheat">
+<h3>🛡️ Brawl Shield</h3>
+<p>Herramientas para revisar patrones sospechosos y proteger la comunidad.</p>
+<p>Los indicadores no demuestran por sí solos que alguien haga trampas.</p>
+</div>
+
+<div class="card">
+<h3>📊 Estadísticas</h3>
+<p>Consulta información y rendimiento de jugadores.</p>
+</div>
+
+<div class="card" id="torneos">
+<h3>🥇 Torneos</h3>
+<p>Encuentra competiciones y equipos de la comunidad.</p>
+</div>
+
+<div class="card">
+<h3>💬 Comunidad</h3>
+<p>Un espacio para conectar con otros jugadores.</p>
+</div>
+</div>
+</main>
+
+<footer>BRAWLIDOSKI © 2026 · Proyecto independiente de fans.</footer>
+
+<script>
+async function buscarJugador(){
+ const tag=document.getElementById("tag").value.trim();
+ const result=document.getElementById("result");
+ if(!tag){result.textContent="Escribe una etiqueta.";return;}
+ result.textContent="Buscando jugador...";
+ try{
+  const response=await fetch("/player/"+encodeURIComponent(tag.replace("#","")));
+  const data=await response.json();
+  if(!response.ok){
+   result.textContent=data.error||"No se pudo consultar el jugador.";
+   return;
+  }
+  result.textContent=JSON.stringify(data,null,2);
+ }catch(e){
+  result.textContent="No se pudo conectar con el servidor.";
+ }
+}
+</script>
+</body>
+</html>
