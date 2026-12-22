@@ -1,4 +1,3 @@
-
 import os
 import re
 from urllib.parse import quote
@@ -134,6 +133,23 @@ def brawlers():
     return jsonify(data), status
 
 
+@app.get("/api/rankings/<country>/brawlers/<int:brawler_id>")
+def brawler_ranking(country, brawler_id):
+    country_code = clean_country(country)
+
+    if not country_code:
+        return jsonify({
+            "error": "País no válido. Usa GLOBAL o un código ISO de dos letras."
+        }), 400
+
+    data, status = api_get(
+        f"/rankings/{country_code}/brawlers/{brawler_id}",
+        params={"limit": 50}
+    )
+
+    return jsonify(data), status
+
+
 @app.get("/api/rankings/<country>/<kind>")
 def rankings(country, kind):
     country_code = clean_country(country)
@@ -150,23 +166,6 @@ def rankings(country, kind):
 
     data, status = api_get(
         f"/rankings/{country_code}/{kind}",
-        params={"limit": 50}
-    )
-
-    return jsonify(data), status
-
-
-@app.get("/api/rankings/<country>/brawlers/<int:brawler_id>")
-def brawler_ranking(country, brawler_id):
-    country_code = clean_country(country)
-
-    if not country_code:
-        return jsonify({
-            "error": "País no válido. Usa GLOBAL o un código ISO de dos letras."
-        }), 400
-
-    data, status = api_get(
-        f"/rankings/{country_code}/brawlers/{brawler_id}",
         params={"limit": 50}
     )
 
