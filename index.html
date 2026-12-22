@@ -108,13 +108,15 @@ footer{text-align:center;color:#7184a8;font-size:12px;padding:35px 10px}
   <div class="section-title"><div><h2>🌍 Ranking</h2><p class="sub">Clasificaciones oficiales disponibles en la API.</p></div></div>
   <div class="card">
     <div class="controls">
-      <select id="rankCountry"><option value="global">🌍 Mundial</option><option value="ES">🇪🇸 España</option><option value="GE">🇬🇪 Georgia</option></select>
+      <select id="rankLetter" aria-label="Filtrar países por letra"><option value="">🔤 Letra A-Z</option></select>
+      <select id="rankCountry" aria-label="País del ranking"><option value="global">🌍 Mundial</option></select>
       <select id="rankType"><option value="players">👤 Jugadores</option><option value="clubs">🛡️ Clubes</option><option value="brawlers">⭐ Brawlers</option></select>
       <select id="brawlerSelect" class="hidden"><option value="">Cargando brawlers…</option></select>
       <button onclick="loadRanking()">CONSULTAR</button>
     </div>
-    <div id="rankingResult" class="result notice">Elige una clasificación y pulsa Consultar.</div>
-    <p class="notice">La API oficial ofrece rankings de trofeos de jugadores, clubes y jugadores por brawler. No ofrece una clasificación mundial oficial de Ranked por ELO; no mostraremos posiciones inventadas.</p>
+    <div id="locationsStatus" class="notice" style="margin-top:10px">Países ordenados por su primera letra.</div>
+    <div id="rankingResult" class="result notice">Elige Mundial o selecciona una letra y después un país.</div>
+    <p class="notice">🌍 Mundial muestra el top global. Para ver un país, elige su primera letra y después selecciónalo. La lista usa códigos internacionales de país de dos letras. Puede que algún país no tenga datos de clasificación. Los rankings son de trofeos, no un top mundial de Ranked por ELO.</p>
   </div>
 </section>
 
@@ -265,6 +267,34 @@ async function loadBattlelog(tag) {
     }).join("");
   } catch(e) { showError(target, e.message); }
 }
+const COUNTRY_CODES = ["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
+let availableCountries = [];
+function fillLetters() {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  $("rankLetter").innerHTML = '<option value="">🔤 Letra A-Z</option>' + letters.map(letter=>`<option value="${letter}">${letter}</option>`).join("");
+}
+function updateCountryOptions() {
+  const letter = $("rankLetter").value;
+  const select = $("rankCountry");
+  const filtered = letter ? availableCountries.filter(c=>c.name.toLocaleUpperCase("es").startsWith(letter)) : [];
+  select.innerHTML = '<option value="global">🌍 Mundial</option>' +
+    (letter ? '<option value="">— Elige un país —</option>' : '') +
+    filtered.map(c=>`<option value="${escapeHtml(c.code)}">${escapeHtml(c.name)}</option>`).join("");
+  if (letter && !filtered.length) {
+    $("locationsStatus").textContent = `No hay países en la lista con la letra ${letter}.`;
+  } else if (letter) {
+    $("locationsStatus").textContent = `${filtered.length} país(es) con la letra ${letter}.`;
+  } else {
+    $("locationsStatus").textContent = `${availableCountries.length} países disponibles. Elige una letra para filtrar.`;
+  }
+}
+function initCountries() {
+  const names = new Intl.DisplayNames(["es"], {type:"region"});
+  availableCountries = COUNTRY_CODES.map(code=>({code,name:names.of(code) || code}))
+    .sort((a,b)=>a.name.localeCompare(b.name,"es"));
+  fillLetters();
+  updateCountryOptions();
+}
 async function loadBrawlers() {
   try {
     const data = await api("/api/brawlers");
@@ -274,6 +304,7 @@ async function loadBrawlers() {
     $("brawlerSelect").innerHTML = '<option value="">No se pudieron cargar</option>';
   }
 }
+$("rankLetter").addEventListener("change", updateCountryOptions);
 $("rankType").addEventListener("change", () => {
   $("brawlerSelect").classList.toggle("hidden", $("rankType").value !== "brawlers");
 });
@@ -281,21 +312,24 @@ async function loadRanking() {
   const country = $("rankCountry").value;
   const type = $("rankType").value;
   const target = $("rankingResult");
+  if (!country) { showError(target, "Elige un país de la lista o selecciona Mundial."); return; }
   target.textContent = "Cargando clasificación oficial…";
   try {
-    let url = `/api/rankings/${country}/${type}`;
+    let url = `/api/rankings/${encodeURIComponent(country)}/${type}`;
     if (type === "brawlers") {
       const id = $("brawlerSelect").value;
       if (!id) throw new Error("Selecciona un brawler.");
-      url = `/api/rankings/${country}/brawlers/${id}`;
+      url = `/api/rankings/${encodeURIComponent(country)}/brawlers/${id}`;
     }
     const data = await api(url);
     const items = data.items || [];
     if (!items.length) { target.innerHTML = '<p class="notice">La API no ha devuelto resultados para esta clasificación.</p>'; return; }
     const isClub = type === "clubs";
-    target.innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>${isClub ? "Club" : "Jugador"}</th><th>Trofeos</th><th>${isClub ? "Miembros" : "Club"}</th></tr></thead><tbody>${items.map((x,i)=>`<tr><td>${number(x.rank || i+1)}</td><td><strong>${escapeHtml(x.name)}</strong><div class="tag">${escapeHtml(x.tag || "")}</div></td><td>🏆 ${number(x.trophies)}</td><td>${isClub ? number(x.memberCount) : escapeHtml(x.club?.name || "—")}</td></tr>`).join("")}</tbody></table></div>`;
+    const countryName = country === "global" ? "MUNDIAL" : (availableCountries.find(c=>c.code===country)?.name || country);
+    target.innerHTML = `<div class="player-head"><h3>🌍 TOP ${escapeHtml(countryName)}</h3><span class="pill">${items.length} RESULTADOS</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>${isClub ? "Club" : "Jugador"}</th><th>Trofeos</th><th>${isClub ? "Miembros" : "Club"}</th></tr></thead><tbody>${items.map((x,i)=>`<tr><td>${number(x.rank || i+1)}</td><td><strong>${escapeHtml(x.name)}</strong><div class="tag">${escapeHtml(x.tag || "")}</div></td><td>🏆 ${number(x.trophies)}</td><td>${isClub ? number(x.memberCount) : escapeHtml(x.club?.name || "—")}</td></tr>`).join("")}</tbody></table></div>`;
   } catch(e) { showError(target, e.message); }
 }
+initCountries();
 loadBrawlers();
 $("tagInput").addEventListener("keydown", e => { if (e.key === "Enter") searchPlayer(); });
 </script>
