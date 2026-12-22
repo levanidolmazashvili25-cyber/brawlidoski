@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -231,6 +232,70 @@ input:focus,select:focus{border-color:var(--yellow)}
 }
 .stat-label{font-size:12px;color:#c5cdec;font-weight:900}
 .stat-value{font-size:25px;font-weight:1000;color:var(--yellow);margin-top:4px}
+
+/* NUEVO: PANEL RANKED */
+.ranked-panel{
+  margin-top:18px;
+  padding:22px;
+  border-radius:20px;
+  background:linear-gradient(130deg,#252d55,#171d39);
+  border:1px solid #ffcf3240;
+}
+.ranked-heading{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.ranked-badge{
+  width:105px;
+  height:105px;
+  object-fit:contain;
+  filter:drop-shadow(0 5px 8px #0008);
+}
+.ranked-title{
+  font-size:25px;
+  font-weight:1000;
+  color:var(--yellow);
+}
+.ranked-elo{
+  font-size:36px;
+  font-weight:1000;
+  color:white;
+}
+.ranked-elo-label{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:900;
+}
+.ranked-records{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.ranked-record{
+  background:#101630a8;
+  border:1px solid #ffffff15;
+  padding:15px;
+  border-radius:14px;
+}
+.ranked-record-label{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:900;
+}
+.ranked-record-value{
+  color:var(--yellow);
+  font-size:20px;
+  font-weight:1000;
+  margin-top:5px;
+}
+.ranked-no-data{
+  color:var(--muted);
+  font-weight:800;
+  padding:12px 0;
+}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .tab{
   border:0;border-radius:12px;padding:12px 18px;
@@ -288,6 +353,7 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
   .stat-detail-grid{grid-template-columns:1fr}
   .profile-name{font-size:24px}
   .rank-row{grid-template-columns:40px 1fr auto}
+  .ranked-records{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -538,12 +604,103 @@ function openProfile(player){
 }
 
 function number(value){
-  return Number(value||0).toLocaleString("es-ES");
+  if(value===undefined||value===null||value==="")return "—";
+  const parsed=Number(value);
+  return Number.isFinite(parsed)?parsed.toLocaleString("es-ES"):escapeHTML(value);
+}
+
+/* NUEVO: reconoce el rango y selecciona su insignia */
+function getRankedBadge(rank){
+  const value=String(rank||"").toUpperCase();
+
+  const tiers=[
+    ["PRO","pro"],
+    ["MASTERS","masters"],
+    ["LEGENDARY","legendary"],
+    ["MYTHIC","mythic"],
+    ["DIAMOND","diamond"],
+    ["GOLD","gold"],
+    ["SILVER","silver"],
+    ["BRONZE","bronze"]
+  ];
+
+  const found=tiers.find(([name])=>value.includes(name));
+  if(!found)return null;
+
+  return "https://cdn.brawlhub.gg/assets/player-icons/ranked-"+found[1]+"-26.webp";
+}
+
+function rankedDetail(label,value){
+  const shown=value===undefined||value===null||value===""
+    ?"No disponible"
+    :typeof value==="number"?number(value):String(value);
+
+  return `<div class="detail">
+    <span>${escapeHTML(label)}</span>
+    <span>${escapeHTML(shown)}</span>
+  </div>`;
 }
 
 function renderProfile(p){
   const brawlers=p.brawlers||[];
-  const ranked=p.ranked?.league??p.ranked?.rank??"No disponible";
+
+  // Campos Ranked de la API
+  const rankedName=
+    p.rankedRankName||
+    p.ranked?.league||
+    p.ranked?.rankName||
+    p.ranked?.rank||
+    "No disponible";
+
+  const rankedElo=p.rankedElo;
+  const seasonElo=p.highestSeasonRankedElo;
+  const allTimeElo=p.highestAllTimeRankedElo;
+  const badge=getRankedBadge(rankedName);
+
+  const rankedPanel=`
+    <div class="ranked-panel">
+      <div class="ranked-heading">
+        ${badge?`
+          <img class="ranked-badge"
+               src="${badge}"
+               alt="Insignia Ranked ${escapeHTML(rankedName)}"
+               onerror="this.style.display='none'">
+        `:`
+          <div class="ranked-badge" style="display:grid;place-items:center;font-size:45px">🏆</div>
+        `}
+        <div>
+          <div class="ranked-elo-label">RANKED ACTUAL</div>
+          <div class="ranked-title">${escapeHTML(rankedName)}</div>
+          <div class="ranked-elo">
+            ${rankedElo!==undefined&&rankedElo!==null?number(rankedElo):"—"}
+          </div>
+          <div class="ranked-elo-label">ELO ACTUAL</div>
+        </div>
+      </div>
+
+      <div class="ranked-records">
+        <div class="ranked-record">
+          <div class="ranked-record-label">🏆 MEJOR ELO DE TEMPORADA</div>
+          <div class="ranked-record-value">
+            ${seasonElo!==undefined&&seasonElo!==null?number(seasonElo):"No disponible"}
+          </div>
+        </div>
+
+        <div class="ranked-record">
+          <div class="ranked-record-label">👑 MEJOR ELO HISTÓRICO</div>
+          <div class="ranked-record-value">
+            ${allTimeElo!==undefined&&allTimeElo!==null?number(allTimeElo):"No disponible"}
+          </div>
+        </div>
+      </div>
+
+      ${!badge?`
+        <div class="ranked-no-data">
+          No se ha podido identificar la insignia del rango recibido por la API.
+        </div>
+      `:""}
+    </div>
+  `;
 
   $("profileContent").innerHTML=`
     <div class="profile-top">
@@ -558,13 +715,16 @@ function renderProfile(p){
           <button class="secondary" onclick="copyTag('${escapeHTML(p.tag||"")}')">COPIAR ETIQUETA</button>
         </div>
       </div>
+
       <div class="stat-grid">
         <div class="stat"><div class="stat-label">TROFEOS</div><div class="stat-value">${number(p.trophies)}</div></div>
         <div class="stat"><div class="stat-label">RÉCORD</div><div class="stat-value">${number(p.highestTrophies)}</div></div>
         <div class="stat"><div class="stat-label">BRAWLERS</div><div class="stat-value">${number(brawlers.length)}</div></div>
-        <div class="stat"><div class="stat-label">RANKED</div><div class="stat-value" style="font-size:17px">${escapeHTML(String(ranked))}</div></div>
+        <div class="stat"><div class="stat-label">RANKED ELO</div><div class="stat-value" style="font-size:21px">${number(rankedElo)}</div></div>
       </div>
     </div>
+
+    ${rankedPanel}
 
     <div class="tabs">
       <button class="tab active" data-tab="brawlersTab">⭐ Brawlers (${brawlers.length})</button>
@@ -588,6 +748,7 @@ function renderProfile(p){
     </div>
 
     <div id="statsTab" class="tab-content">
+      <h3>📊 Estadísticas generales</h3>
       <div class="stat-detail-grid">
         ${detail("Victorias 3 contra 3",p["3vs3Victories"])}
         ${detail("Victorias en solitario",p.soloVictories)}
@@ -597,6 +758,14 @@ function renderProfile(p){
         ${detail("Trofeos actuales",p.trophies)}
         ${detail("Récord de trofeos",p.highestTrophies)}
         ${detail("Número de Brawlers",brawlers.length)}
+      </div>
+
+      <h3 style="margin-top:25px">🏆 Estadísticas Ranked</h3>
+      <div class="stat-detail-grid">
+        ${detail("ELO actual",rankedElo)}
+        ${rankedDetail("Rango actual",rankedName)}
+        ${detail("Mejor ELO de temporada",seasonElo)}
+        ${detail("Mejor ELO histórico",allTimeElo)}
       </div>
     </div>
 
@@ -616,7 +785,7 @@ function renderProfile(p){
 }
 
 function detail(label,value){
-  return `<div class="detail"><span>${label}</span><span>${number(value)}</span></div>`;
+  return `<div class="detail"><span>${escapeHTML(label)}</span><span>${number(value)}</span></div>`;
 }
 
 function escapeHTML(value){
