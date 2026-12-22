@@ -233,7 +233,7 @@ input:focus,select:focus{border-color:var(--yellow)}
 .stat-label{font-size:12px;color:#c5cdec;font-weight:900}
 .stat-value{font-size:25px;font-weight:1000;color:var(--yellow);margin-top:4px}
 
-/* NUEVO: PANEL RANKED */
+/* PANEL RANKED */
 .ranked-panel{
   margin-top:18px;
   padding:22px;
@@ -296,6 +296,40 @@ input:focus,select:focus{border-color:var(--yellow)}
   font-weight:800;
   padding:12px 0;
 }
+
+/* COMPARACIÓN DE RANGO ACTUAL Y MÁXIMO */
+.ranked-comparison{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:18px;
+}
+.ranked-card{
+  background:#101630a8;
+  border:1px solid #ffffff18;
+  border-radius:17px;
+  padding:18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+}
+.ranked-card .ranked-badge{
+  width:85px;
+  height:85px;
+  flex-shrink:0;
+}
+.ranked-card-title{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:1000;
+}
+.ranked-card-name{
+  color:var(--yellow);
+  font-size:22px;
+  font-weight:1000;
+  overflow-wrap:anywhere;
+}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .tab{
   border:0;border-radius:12px;padding:12px 18px;
@@ -354,6 +388,7 @@ footer{text-align:center;color:#8792ba;padding:30px;font-size:12px;font-weight:8
   .profile-name{font-size:24px}
   .rank-row{grid-template-columns:40px 1fr auto}
   .ranked-records{grid-template-columns:1fr}
+  .ranked-comparison{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -609,7 +644,7 @@ function number(value){
   return Number.isFinite(parsed)?parsed.toLocaleString("es-ES"):escapeHTML(value);
 }
 
-/* NUEVO: reconoce el rango y selecciona su insignia */
+/* INSIGNIAS RANKED */
 function getRankedBadge(rank){
   const value=String(rank||"").toUpperCase();
 
@@ -641,10 +676,10 @@ function rankedDetail(label,value){
   </div>`;
 }
 
+/* PERFIL CON RANGO ACTUAL Y RANGO MÁXIMO */
 function renderProfile(p){
   const brawlers=p.brawlers||[];
 
-  // Campos Ranked de la API
   const rankedName=
     p.rankedRankName||
     p.ranked?.league||
@@ -655,50 +690,70 @@ function renderProfile(p){
   const rankedElo=p.rankedElo;
   const seasonElo=p.highestSeasonRankedElo;
   const allTimeElo=p.highestAllTimeRankedElo;
-  const badge=getRankedBadge(rankedName);
 
-  const rankedPanel=`
-    <div class="ranked-panel">
-      <div class="ranked-heading">
+  const maxRankName=
+    p.highestAllTimeRankedRankName||
+    p.highestAllTimeRankedRank||
+    p.highestAllTimeRankName||
+    p.ranked?.highestAllTimeRankedRankName||
+    p.ranked?.highestAllTimeRank||
+    "No disponible";
+
+  function rankedCard(title,rank,elo,eloLabel){
+    const badge=getRankedBadge(rank);
+
+    return `
+      <div class="ranked-card">
         ${badge?`
           <img class="ranked-badge"
                src="${badge}"
-               alt="Insignia Ranked ${escapeHTML(rankedName)}"
+               alt="Insignia ${escapeHTML(rank)}"
                onerror="this.style.display='none'">
         `:`
-          <div class="ranked-badge" style="display:grid;place-items:center;font-size:45px">🏆</div>
+          <div class="ranked-badge" style="display:grid;place-items:center;font-size:38px">🏆</div>
         `}
         <div>
-          <div class="ranked-elo-label">RANKED ACTUAL</div>
-          <div class="ranked-title">${escapeHTML(rankedName)}</div>
-          <div class="ranked-elo">
-            ${rankedElo!==undefined&&rankedElo!==null?number(rankedElo):"—"}
+          <div class="ranked-card-title">${title}</div>
+          <div class="ranked-card-name">${escapeHTML(rank)}</div>
+          <div class="ranked-elo-label">${eloLabel}</div>
+          <div style="font-size:23px;font-weight:1000">
+            ${elo!==undefined&&elo!==null?number(elo):"—"}
           </div>
-          <div class="ranked-elo-label">ELO ACTUAL</div>
         </div>
+      </div>
+    `;
+  }
+
+  const rankedPanel=`
+    <div class="ranked-panel">
+      <h2 style="margin:0 0 17px;color:var(--yellow)">🏆 RANKED</h2>
+
+      <div class="ranked-comparison">
+        ${rankedCard(
+          "RANGO ACTUAL",
+          rankedName,
+          rankedElo,
+          "ELO ACTUAL"
+        )}
+
+        ${rankedCard(
+          "RANGO MÁXIMO HISTÓRICO",
+          maxRankName,
+          allTimeElo,
+          "ELO MÁXIMO"
+        )}
       </div>
 
       <div class="ranked-records">
         <div class="ranked-record">
           <div class="ranked-record-label">🏆 MEJOR ELO DE TEMPORADA</div>
           <div class="ranked-record-value">
-            ${seasonElo!==undefined&&seasonElo!==null?number(seasonElo):"No disponible"}
-          </div>
-        </div>
-
-        <div class="ranked-record">
-          <div class="ranked-record-label">👑 MEJOR ELO HISTÓRICO</div>
-          <div class="ranked-record-value">
-            ${allTimeElo!==undefined&&allTimeElo!==null?number(allTimeElo):"No disponible"}
+            ${seasonElo!==undefined&&seasonElo!==null
+              ?number(seasonElo)
+              :"No disponible"}
           </div>
         </div>
       </div>
-
-      ${!badge?`
-        <div class="ranked-no-data">
-          No se ha podido identificar la insignia del rango recibido por la API.
-        </div>
-      `:""}
     </div>
   `;
 
@@ -764,6 +819,7 @@ function renderProfile(p){
       <div class="stat-detail-grid">
         ${detail("ELO actual",rankedElo)}
         ${rankedDetail("Rango actual",rankedName)}
+        ${rankedDetail("Rango máximo histórico",maxRankName)}
         ${detail("Mejor ELO de temporada",seasonElo)}
         ${detail("Mejor ELO histórico",allTimeElo)}
       </div>
