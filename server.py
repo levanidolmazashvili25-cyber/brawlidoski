@@ -1,3 +1,4 @@
+
 import os
 import re
 from html import unescape
@@ -6,9 +7,26 @@ from urllib.parse import quote
 from datetime import datetime, timezone
 
 import requests
-from flask import Flask, jsonify, send_from_directory, Response
+from flask import Flask, jsonify, send_from_directory, Response, request
 
 app = Flask(__name__)
+
+# --------------------------------------------------
+# CORS: PERMITIR CONEXIÓN DESDE LA WEB ESTÁTICA
+# --------------------------------------------------
+
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get("Origin")
+
+    if origin == "https://brawlidoski-web.onrender.com":
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
+        response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+
+    return response
+
 
 API_BASE = "https://api.brawlstars.com/v1"
 TOKEN = os.getenv("BRAWL_API_TOKEN")
@@ -21,6 +39,7 @@ BRAWLHUB_PLAYER_URL = "https://brawlhub.gg/player/"
 # --------------------------------------------------
 # INICIO Y CONFIGURACIÓN
 # --------------------------------------------------
+
 @app.get("/")
 def home():
     return send_from_directory(
@@ -43,6 +62,7 @@ def sitemap():
 # --------------------------------------------------
 # ROBOTS.TXT PARA GOOGLE
 # --------------------------------------------------
+
 @app.get("/robots.txt")
 def robots():
     content = """User-agent: *
